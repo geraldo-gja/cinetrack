@@ -48,18 +48,26 @@ try {
         Assert-ApiReady
         $history = 'SELECT version, checksum, installed_on FROM flyway_schema_history WHERE success ORDER BY installed_rank'
         $before = @(Invoke-TestQuery $history)
-        if ($before.Count -ne 1 -or $before[0] -notmatch '^1\|') { throw 'Expected one successful migration' }
-
-        [guid] $id = Invoke-TestQuery @'
-WITH saved AS (
-    INSERT INTO media (source, media_type, external_id, title)
-    VALUES ('DEMO', 'SERIES', '919116', 'Persistence check') RETURNING id
-)
-INSERT INTO library_items (media_id) SELECT id FROM saved RETURNING id;
-'@
-
-        # Only the initial membership needs a fixture while the catalog is unavailable.
-        $library = "$(Get-TestApiUrl)/api/v1/library"
+        if ($before.Count -ne 2 -or $before[0] -notmatch '^1\|' -or $before[1] -notmatch '^2\|') {
+            throw 'Expected the schema and the demo migration'
+        }
+        $api = "$(Get-TestApiUrl)/api/v1"
+        $library = "$api/library"
+        $mode = Invoke-RestMethod "$api/config" -TimeoutSec 10
+        $initial = Invoke-RestMethod $library -TimeoutSec 10
+        $statuses = $initial.items.status
+        if ($mode.mode -ne 'DEMO' -or $mode.catalog -ne 'CONFIGURED' -or
+            $statuses -notcontains 'WATCHLIST' -or $statuses -notcontains 'WATCHED' -or
+            $statuses -notcontains 'IN_PROGRESS' -or -not $initial.featuredItemId) {
+            throw 'Expected a populated demo library'
+        }
+        $search = Invoke-RestMethod "$api/catalog/search?q=Night%20Signal" -TimeoutSec 10
+        if ($search.results.Count -ne 2) { throw 'Expected two Night Signal titles' }
+        $key = '{"source":"DEMO","mediaType":"SERIES","externalId":"42"}'
+        $item = Invoke-RestMethod -Uri $library -Method Post -ContentType 'application/json' -TimeoutSec 10 `
+            -Body $key -StatusCodeVariable status
+        if ($status -ne 201) { throw 'Expected a new series on the Watchlist' }
+        [guid] $id = $item.id
         $progress = @{ Uri = "$library/$id/progress"; Method = 'Put'; ContentType = 'application/json'; TimeoutSec = 10 }
         $first = Invoke-RestMethod @progress -Body '{"season":1,"episode":5}'
         $corrected = Invoke-RestMethod @progress -Body '{"season":1,"episode":3}'
@@ -77,12 +85,21 @@ INSERT INTO library_items (media_id) SELECT id FROM saved RETURNING id;
         $library = "$(Get-TestApiUrl)/api/v1/library"
         $view = Invoke-RestMethod -Uri $library -TimeoutSec 10
         $saved = Invoke-RestMethod -Uri $library -Method Post -ContentType 'application/json' -TimeoutSec 10 `
-            -Body '{"source":"DEMO","mediaType":"SERIES","externalId":"919116"}' -StatusCodeVariable status
+            -Body $key -StatusCodeVariable status
         if ($view.featuredItemId -ne $id -or $status -ne 200 -or $saved.id -ne $id -or
             $saved.progress.updatedAt -ne $corrected.progress.updatedAt -or $saved.progress.episode -ne 3) {
             throw 'The library lost its highlight or checkpoint after recreation or a repeated save'
         }
-        Write-Output 'Verified JDBC, health, migration history, HTTP correction, restart and repeated save.'
+        foreach ($entry in $view.items) {
+            Invoke-RestMethod -Uri "$library/$($entry.id)" -Method Delete -TimeoutSec 10 | Out-Null
+        }
+        Invoke-TestCompose up --force-recreate --no-build --wait --wait-timeout 120
+        $empty = Invoke-RestMethod "$(Get-TestApiUrl)/api/v1/library" -TimeoutSec 10
+        if ($null -eq $empty.items -or $empty.items.Count -ne 0 -or $empty.featuredItemId) {
+            throw 'The demo library was repopulated after deletion'
+        }
+        if (Compare-Object $before @(Invoke-TestQuery $history)) { throw 'Demo migration history changed' }
+        Write-Output 'Verified demo search, save, correction, persistent progress and empty library after restart.'
     } finally {
         Invoke-TestCompose down --volumes
     }
