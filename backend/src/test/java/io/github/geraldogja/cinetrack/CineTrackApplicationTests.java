@@ -33,6 +33,11 @@ class CineTrackApplicationTests {
         assertEquals(404, get("/actuator/env").statusCode());
     }
 
+    @Test
+    void libraryIsDisabledInStandaloneMode() throws Exception {
+        assertEquals(404, get("/api/v1/library").statusCode());
+    }
+
     private HttpResponse<String> get(String path) throws IOException, InterruptedException {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
                 .timeout(Duration.ofSeconds(5))

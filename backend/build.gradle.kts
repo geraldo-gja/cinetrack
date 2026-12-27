@@ -33,6 +33,12 @@ dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.data:spring-data-jpa")
+    implementation("org.springframework.data:spring-data-commons")
+    implementation("org.springframework:spring-tx")
+    implementation("jakarta.persistence:jakarta.persistence-api")
+    implementation("tools.jackson.core:jackson-databind")
 
     runtimeOnly("org.springframework.boot:spring-boot-starter-flyway")
     runtimeOnly("org.flywaydb:flyway-database-postgresql:13.15.0")
@@ -41,6 +47,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-test")
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.skyscreamer:jsonassert")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -49,5 +56,14 @@ dependencyLocking {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags("postgres") }
+}
+
+tasks.register<Test>("integrationTest") {
+    description = "Run library HTTP tests against disposable PostgreSQL databases (requires Docker)."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("postgres") }
+    shouldRunAfter(tasks.test)
 }
