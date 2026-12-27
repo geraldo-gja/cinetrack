@@ -1,5 +1,7 @@
 # CineTrack architecture · v0.1.0
 
+[View the architecture diagrams and notes as a PDF](./CineTrack%20architecture%20%C2%B7%20v0.1.0.pdf)
+
 This design targets a single user on a local machine. Docker Compose runs one Spring Boot API and PostgreSQL. The Angular client can join later, so the complete backend flow can be tested over HTTP first.
 
 ![Angular, Spring Boot and the two isolated data paths](system-overview.svg)
