@@ -14,10 +14,14 @@ function Invoke-TestQuery([string] $Sql) {
     Invoke-TestCompose exec -T db psql -X -v ON_ERROR_STOP=1 -Atq -U cinetrack -d cinetrack_demo -c $Sql
 }
 
-function Assert-ApiReady {
+function Get-TestApiUrl {
     $address = Invoke-TestCompose port api 8080
     if ($address -notmatch '^127\.0\.0\.1:[1-9][0-9]*$') { throw "Unexpected binding: $address" }
-    $health = Invoke-RestMethod "http://$address/actuator/health" -TimeoutSec 10
+    return "http://$address"
+}
+
+function Assert-ApiReady {
+    $health = Invoke-RestMethod "$(Get-TestApiUrl)/actuator/health" -TimeoutSec 10
     if ($health.status -ne 'UP') { throw 'API health check failed' }
     $connected = Invoke-TestQuery @'
 SELECT EXISTS (
@@ -51,9 +55,18 @@ WITH saved AS (
     INSERT INTO media (source, media_type, external_id, title)
     VALUES ('DEMO', 'SERIES', '919116', 'Persistence check') RETURNING id
 )
-INSERT INTO library_items (media_id, status, season, episode, progress_updated_at)
-SELECT id, 'IN_PROGRESS', 1, 3, CURRENT_TIMESTAMP FROM saved RETURNING id;
+INSERT INTO library_items (media_id) SELECT id FROM saved RETURNING id;
 '@
+
+        # Only the initial membership needs a fixture while the catalog is unavailable.
+        $library = "$(Get-TestApiUrl)/api/v1/library"
+        $progress = @{ Uri = "$library/$id/progress"; Method = 'Put'; ContentType = 'application/json'; TimeoutSec = 10 }
+        $first = Invoke-RestMethod @progress -Body '{"season":1,"episode":5}'
+        $corrected = Invoke-RestMethod @progress -Body '{"season":1,"episode":3}'
+        if ($first.progress.episode -ne 5 -or $corrected.progress.episode -ne 3 -or
+            -not $corrected.progress.updatedAt -or $corrected.progress.updatedAt -eq $first.progress.updatedAt) {
+            throw 'The episode correction did not update the checkpoint'
+        }
 
         Invoke-TestCompose up --force-recreate --no-build --wait --wait-timeout 120
         Assert-ApiReady
@@ -61,7 +74,15 @@ SELECT id, 'IN_PROGRESS', 1, 3, CURRENT_TIMESTAMP FROM saved RETURNING id;
         if (Compare-Object $before $after) { throw 'Migration history changed' }
         $row = Invoke-TestQuery "SELECT id, status, season, episode FROM library_items WHERE id = '$id'"
         if ($row -ne "$id|IN_PROGRESS|1|3") { throw 'Saved progress did not survive recreation' }
-        Write-Output 'Verified JDBC connectivity, health, migration history and persistent progress.'
+        $library = "$(Get-TestApiUrl)/api/v1/library"
+        $view = Invoke-RestMethod -Uri $library -TimeoutSec 10
+        $saved = Invoke-RestMethod -Uri $library -Method Post -ContentType 'application/json' -TimeoutSec 10 `
+            -Body '{"source":"DEMO","mediaType":"SERIES","externalId":"919116"}' -StatusCodeVariable status
+        if ($view.featuredItemId -ne $id -or $status -ne 200 -or $saved.id -ne $id -or
+            $saved.progress.updatedAt -ne $corrected.progress.updatedAt -or $saved.progress.episode -ne 3) {
+            throw 'The library lost its highlight or checkpoint after recreation or a repeated save'
+        }
+        Write-Output 'Verified JDBC, health, migration history, HTTP correction, restart and repeated save.'
     } finally {
         Invoke-TestCompose down --volumes
     }
