@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="654" viewBox="0 0 1240 654" role="img" aria-labelledby="title description">
+  <title id="title">CineTrack data model for one active database</title>
+  <desc id="description">A media row identifies one catalog title by source, media type and external ID. A title has zero or one library item. The library item stores viewing state and an optional last watched episode. Movies have no episode fields set.</desc>
+  <style>
+    text { font-family: "Segoe UI", sans-serif; font-size: 21px; fill: #202636 }
+    .name { font-size: 29px; font-weight: 700; fill: white }
+    .meta { font-size: 17px; font-weight: 700; letter-spacing: 1.3px; fill: #fff }
+    .type { fill: #556073; text-anchor: end }
+    .field { font-family: Consolas, monospace; font-size: 21px }
+    .key { font-size: 16px; font-weight: 700; fill: #b41340 }
+    .hint { font-weight: 600; fill: #006a62; font-size: 18px }
+    .rel { font-weight: 700; text-anchor: middle; font-size: 20px }
+    .note { font-size: 19px }
+    .card { fill: #fff; stroke: #ccd2de; stroke-width: 2 }
+  </style>
+  <rect width="1240" height="654" rx="22" fill="#f3f5f9"/>
+  <rect class="card" x="22" y="22" width="514" height="556" rx="14"/>
+  <rect class="card" x="704" y="22" width="514" height="556" rx="14"/>
+  <path fill="#202636" d="M22 92V36Q22 22 36 22H522Q536 22 536 36V92Z"/>
+  <path fill="#b41340" d="M704 92V36Q704 22 718 22H1204Q1218 22 1218 36V92Z"/>
+  <text class="name" x="46" y="66">media</text>
+  <text class="meta" x="512" y="64" text-anchor="end">CATALOG SNAPSHOT</text>
+  <text class="name" x="728" y="66">library_items</text>
+  <text class="meta" x="1194" y="64" text-anchor="end">PERSONAL STATE</text>
+  <rect x="34" y="145" width="490" height="110" rx="7" fill="#fff1f4"/>
+  <rect x="716" y="288" width="490" height="158" rx="7" fill="#eaf7f4"/>
+  <path d="M536 164H704" stroke="#293649" stroke-width="3"/>
+  <text class="rel" x="556" y="151">1</text>
+  <text class="rel" x="671" y="151">0..1</text>
+  <text class="rel" x="620" y="199">saved as</text>
+  <text class="hint" x="732" y="318">LAST WATCHED EPISODE</text>
+  <text class="key" x="46" y="130">PK</text>
+  <text class="field" x="96" y="130">id</text>
+  <text class="type" x="512" y="130">bigint</text>
+  <text class="key" x="46" y="166">U1</text>
+  <text class="field" x="96" y="166">source</text>
+  <text class="type" x="512" y="166">text</text>
+  <text class="key" x="46" y="202">U1</text>
+  <text class="field" x="96" y="202">media_type</text>
+  <text class="type" x="512" y="202">text</text>
+  <text class="key" x="46" y="238">U1</text>
+  <text class="field" x="96" y="238">external_id</text>
+  <text class="type" x="512" y="238">text</text>
+  <text class="field" x="96" y="274">title</text>
+  <text class="type" x="512" y="274">text</text>
+  <text class="field" x="96" y="310">original_title</text>
+  <text class="type" x="512" y="310">text ?</text>
+  <text class="field" x="96" y="346">release_year</text>
+  <text class="type" x="512" y="346">integer ?</text>
+  <text class="field" x="96" y="382">poster_url</text>
+  <text class="type" x="512" y="382">text ?</text>
+  <text class="field" x="96" y="418">overview</text>
+  <text class="type" x="512" y="418">text ?</text>
+  <text class="field" x="96" y="454">genres</text>
+  <text class="type" x="512" y="454">text[]</text>
+  <text class="field" x="96" y="490">runtime_minutes</text>
+  <text class="type" x="512" y="490">integer ?</text>
+  <text class="key" x="728" y="130">PK</text>
+  <text class="field" x="778" y="130">id</text>
+  <text class="type" x="1194" y="130">uuid</text>
+  <text class="key" x="728" y="166">FK</text>
+  <text class="field" x="778" y="166">media_id</text>
+  <text class="type" x="1194" y="166">bigint · unique</text>
+  <text class="field" x="778" y="202">status</text>
+  <text class="type" x="1194" y="202">text</text>
+  <text class="field" x="778" y="238">added_at</text>
+  <text class="type" x="1194" y="238">timestamptz</text>
+  <text class="field" x="778" y="358">season</text>
+  <text class="type" x="1194" y="358">integer ?</text>
+  <text class="field" x="778" y="394">episode</text>
+  <text class="type" x="1194" y="394">integer ?</text>
+  <text class="field" x="778" y="430">progress_updated_at</text>
+  <text class="type" x="1194" y="430">timestamptz ?</text>
+  <path d="M46 510H512M728 469H1194" stroke="#ccd2de" stroke-width="2"/>
+  <text class="note" x="46" y="550">U1 · One unique key across all three fields.</text>
+  <text class="note" x="728" y="508">All three progress fields are set together.</text>
+  <text class="note" x="728" y="546">Movies always leave them empty.</text>
+  <text class="note" x="34" y="624">PK · Primary key</text>
+  <text class="note" x="244" y="624">FK · References media.id</text>
+  <text class="note" x="537" y="624">? · Nullable</text>
+  <text class="hint" x="1206" y="624" text-anchor="end">SAME SCHEMA  /  SEPARATE DATABASES</text>
+</svg>

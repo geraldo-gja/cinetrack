@@ -6,6 +6,8 @@ CineTrack is a personal movie and TV tracker. The first release will let you sea
 
 The Spring Boot API starts locally and exposes a health check. Catalog search, persistence, and the web client are still in development. The root Compose file reserves the project name and currently defines no services.
 
+See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) contains example requests and responses for the planned endpoints.
+
 ## Run the API
 
 Install an up-to-date JDK 25. If Gradle cannot find it, set `JAVA_HOME` to its installation directory. The Gradle Wrapper downloads the pinned Gradle distribution and resolves dependencies on the first run. No database, Docker service, or API credentials are required.
