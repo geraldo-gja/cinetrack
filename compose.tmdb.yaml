@@ -1,0 +1,12 @@
+# Opt in only with CINETRACK_MODE=real. Keep the token out of the image and service environment.
+services:
+  api:
+    environment:
+      SPRING_CONFIG_IMPORT: configtree:/run/cinetrack/,configtree:/run/secrets/
+    secrets:
+      - source: tmdb
+        target: tmdb.read.access.token
+
+secrets:
+  tmdb:
+    environment: TMDB_READ_ACCESS_TOKEN
