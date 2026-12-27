@@ -4,9 +4,9 @@ CineTrack is a personal movie and TV tracker. The first release will let you sea
 
 ## Project status
 
-Docker Compose starts the Spring Boot API and PostgreSQL. Flyway creates the schema. Spring Data JPA and Hibernate validate it and persist the library and episode progress. The demo catalog, TMDB adapter and Angular client are still in development.
+Docker Compose starts the Spring Boot API and PostgreSQL with an editable demo library. Flyway creates the schema. Spring Data JPA and Hibernate validate it and persist the library and episode progress. The TMDB adapter, suggestions and Angular client are still in development.
 
-See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. The five library operations below are implemented.
+See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. Eight are available in demo mode.
 
 ## Start with Docker Compose
 
@@ -20,9 +20,20 @@ curl -i http://127.0.0.1:8080/actuator/health
 
 Both services should be healthy. The API returns HTTP 200 with `{"status":"UP"}` and includes database health in the overall status. On Windows, use `curl.exe` or send a GET request to the same URL in Postman. Only the API is published, on loopback. PostgreSQL is reachable inside the Compose project.
 
+### Demo · Sample data
+
+The default catalog contains ten fictional titles with original artwork and no external lookups. A fresh demo library starts with three titles on the Watchlist, two in Continue Watching and two in Watched. The initial highlight is *The Ember Line*, season 1, episode 3. Delete any item and it stays searchable. Even an empty library stays empty after a restart.
+
+Open these links while Compose is running.
+
+1. [Check the mode](http://127.0.0.1:8080/api/v1/config). Expect `{"mode":"DEMO","catalog":"CONFIGURED"}`.
+2. [Search for Night Signal](http://127.0.0.1:8080/api/v1/catalog/search?q=Night%20Signal). The movie and series share an external ID and both lack posters. Try [a paginated search](http://127.0.0.1:8080/api/v1/catalog/search?q=the&page=1) and follow `hasNext` by incrementing `page`.
+3. [Read the series details](http://127.0.0.1:8080/api/v1/catalog/DEMO/SERIES/42). After saving the series, repeat the search to see its `libraryItemId`. The movie has its own membership.
+4. [Read the library](http://127.0.0.1:8080/api/v1/library). Local poster paths such as [Paper Harbor](http://127.0.0.1:8080/demo/posters/paper-harbor.svg) resolve against the API origin.
+
 ### Use the library API
 
-Start with `GET http://127.0.0.1:8080/api/v1/library`. A fresh database returns `{"items":[],"featuredItemId":null}`. Send request bodies as `application/json`. Use the saved item's UUID for `{itemId}`.
+Send request bodies as `application/json`. Use the saved item's UUID for `{itemId}`.
 
 | Method and path under `/api/v1` | Request and result |
 | --- | --- |
@@ -32,7 +43,7 @@ Start with `GET http://127.0.0.1:8080/api/v1/library`. A fresh database returns 
 | `PUT /library/{itemId}/progress` | Send `{"season":1,"episode":3}` to record or correct a series checkpoint and move it to Continue Watching. |
 | `DELETE /library/{itemId}` | Remove the item and its checkpoint. Success returns 204. |
 
-**Current limitation.** A new save needs title details from the active catalog. Until the adapters are available, a new key returns 503 (`CATALOG_UNAVAILABLE` in demo, `CATALOG_UNCONFIGURED` in real mode). Existing items remain readable and editable. The integration tests supply a controlled catalog for new saves. This catalog is excluded from the application JAR.
+**Real mode.** Until the TMDB adapter is available, real catalog queries and new saves return 503 (`CATALOG_UNCONFIGURED`). Existing items remain readable and editable. A key from the other mode returns 409. The API never substitutes demo results for a real lookup.
 
 ### Verify the database
 
@@ -45,9 +56,9 @@ docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT version, d
 docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT usename, application_name FROM pg_stat_activity WHERE datname = current_database() AND client_addr IS NOT NULL"
 ```
 
-Expect one successful migration at version 1 and a PostgreSQL JDBC connection. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
+Expect V1 and [the demo-only V2](backend/src/main/resources/db/demo/V2__seed_demo_catalog.sql) once each, plus a PostgreSQL JDBC connection. Real mode runs only V1. V2 also runs when upgrading an existing V1 demo volume and preserves existing items. Reserve V2 for demo data and number future shared migrations from V3. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
 
-Run `pwsh -File ./infra/verify-compose.ps1` with PowerShell 7.3 or later to verify persistence. In an isolated project, the script inserts a test series using SQL, records episode 5 and corrects it to episode 3 over HTTP. It recreates both containers, checks the migration history, reads the highlight and saves the same title again to confirm the checkpoint survived. It removes its own test volumes on exit.
+Run `pwsh -File ./infra/verify-compose.ps1` with PowerShell 7.3 or later to verify persistence. In an isolated project, the script searches for a series, saves it and corrects episode 5 to episode 3 over HTTP. It recreates both containers, checks the migration history and highlight, and repeats the save. It then empties the library and recreates both containers again to verify that the examples stay deleted. It removes its own test volumes on exit.
 
 ### Configuration and shutdown
 
@@ -56,7 +67,7 @@ Copy `.env.example` to an untracked `.env` only if you need to change defaults.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `API_PORT` | `8080` | Host port on 127.0.0.1. Change it if another application uses 8080. |
-| `CINETRACK_MODE` | `demo` | Select `demo` or `real`. Each uses its own database, data volume and credential volume. Both begin empty at this stage. |
+| `CINETRACK_MODE` | `demo` | Select `demo` or `real`. Each uses its own database, data volume and credential volume. Only demo starts with sample data. |
 
 Use `docker compose down` before changing the mode, then run `docker compose up --build --wait` again. Returning to the previous mode restores its library. Keep the default project names (`cinetrack-demo` and `cinetrack-real`) or use a distinct project name per mode. Never use `down --volumes` to switch modes. It removes stored data and credentials.
 
