@@ -43,7 +43,7 @@ final class TestLibraryApi implements AutoCloseable {
                     "testCatalog", Catalog.class, () -> stub, definition -> definition.setPrimary(true)));
         }
         context = builder.run("--spring.profiles.active=postgres", "--server.port=0",
-                "--server.address=127.0.0.1", "--cinetrack.mode=" + mode,
+                "--server.address=127.0.0.1", "--cinetrack.mode=" + mode, "--tmdb.read.access.token=",
                 "--spring.datasource.url=" + db.getJdbcUrl(),
                 "--spring.datasource.username=" + db.getUsername(),
                 "--spring.datasource.password=" + db.getPassword());
