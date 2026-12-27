@@ -1,0 +1,4 @@
+name: cinetrack
+
+# Services will be added as the application modules become available.
+services: {}
