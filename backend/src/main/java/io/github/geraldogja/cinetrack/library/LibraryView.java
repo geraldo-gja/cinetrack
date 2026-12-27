@@ -6,15 +6,11 @@ import java.util.List;
 import java.util.UUID;
 
 import io.github.geraldogja.cinetrack.catalog.MediaKey.MediaType;
-import io.github.geraldogja.cinetrack.catalog.MediaKey.Source;
+import io.github.geraldogja.cinetrack.catalog.MediaView;
 
 record LibraryView(List<Item> items, UUID featuredItemId) {
 
-    record Item(UUID id, Media media, Status status, Progress progress) {}
-
-    record Media(Source source, MediaType mediaType, String externalId, String title,
-                 String originalTitle, Integer releaseYear, String posterUrl, String overview,
-                 List<String> genres, Integer runtimeMinutes) {}
+    record Item(UUID id, MediaView media, Status status, Progress progress) {}
 
     record Progress(int season, int episode, Instant updatedAt) {}
 

@@ -3,6 +3,7 @@ package io.github.geraldogja.cinetrack.catalog;
 public class CatalogException extends RuntimeException {
 
     public enum Reason {
+        INVALID_REQUEST, SOURCE_MISMATCH,
         MEDIA_NOT_FOUND, CATALOG_RATE_LIMITED, CATALOG_UNCONFIGURED, CATALOG_UNAVAILABLE, CATALOG_TIMEOUT
     }
 

@@ -45,7 +45,7 @@ class LibraryController {
     ResponseEntity<LibraryView.Item> save(@RequestBody JsonNode body) {
         checkFields(body, Set.of("source", "mediaType", "externalId"));
         var id = body.path("externalId");
-        if (!id.isString() || !id.asString().matches("[1-9][0-9]*")) {
+        if (!id.isString()) {
             throw new LibraryException(INVALID_REQUEST);
         }
         var key = new MediaKey(readEnum(body.path("source"), Source.class),

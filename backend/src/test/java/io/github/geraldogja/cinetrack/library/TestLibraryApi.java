@@ -6,11 +6,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.function.Function;
 
 import io.github.geraldogja.cinetrack.CineTrackApplication;
 import io.github.geraldogja.cinetrack.catalog.Catalog;
+import io.github.geraldogja.cinetrack.catalog.MediaKey;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.support.GenericApplicationContext;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -24,10 +27,20 @@ final class TestLibraryApi implements AutoCloseable {
     private final ObjectMapper json = new ObjectMapper();
     private final String base;
 
-    TestLibraryApi(PostgreSQLContainer db, String mode, Catalog catalog) {
+    TestLibraryApi(PostgreSQLContainer db, String mode, Function<MediaKey, Catalog.Details> catalog) {
         var builder = new SpringApplicationBuilder(CineTrackApplication.class);
         if (catalog != null) {
-            builder.initializers(ctx -> ctx.getBeanFactory().registerSingleton("testCatalog", catalog));
+            var stub = new Catalog() {
+                public Details lookup(MediaKey key) {
+                    return catalog.apply(key);
+                }
+
+                public Page search(String query, int page) {
+                    throw new AssertionError("Saving a title must not issue a search");
+                }
+            };
+            builder.initializers(ctx -> ((GenericApplicationContext) ctx).registerBean(
+                    "testCatalog", Catalog.class, () -> stub, definition -> definition.setPrimary(true)));
         }
         context = builder.run("--spring.profiles.active=postgres", "--server.port=0",
                 "--server.address=127.0.0.1", "--cinetrack.mode=" + mode,
@@ -35,12 +48,12 @@ final class TestLibraryApi implements AutoCloseable {
                 "--spring.datasource.username=" + db.getUsername(),
                 "--spring.datasource.password=" + db.getPassword());
         base = "http://127.0.0.1:" + context.getEnvironment().getRequiredProperty("local.server.port")
-                + "/api/v1/library";
+                + "/api/v1";
     }
 
     HttpResponse<String> send(String method, String path, String body, String contentType)
             throws IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(15));
+        var request = HttpRequest.newBuilder(URI.create(base + "/library" + path)).timeout(Duration.ofSeconds(15));
         if (body != null) {
             request.header("Content-Type", contentType).method(method, HttpRequest.BodyPublishers.ofString(body));
         } else {
@@ -69,6 +82,19 @@ final class TestLibraryApi implements AutoCloseable {
 
     JsonNode list() throws Exception {
         return request("GET", "", null, 200);
+    }
+
+    HttpResponse<String> fetch(String path, int expected) throws Exception {
+        var uri = URI.create(base).resolve(path);
+        assertEquals(URI.create(base).getAuthority(), uri.getAuthority());
+        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(15)).build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        assertEquals(expected, response.statusCode(), () -> path + " " + response.body());
+        return response;
+    }
+
+    JsonNode get(String path, int expected) throws Exception {
+        return json.readTree(fetch("/api/v1" + path, expected).body());
     }
 
     JsonNode save(String key, int expected) throws Exception {

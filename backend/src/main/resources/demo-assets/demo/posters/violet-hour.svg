@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img">
+  <title>The Violet Hour · Demo artwork</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#381055"/><stop offset="1" stop-color="#d663ac"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="#100f1a"/>
+  <rect width="300" height="340" fill="url(#sky)"/>
+  <g>
+    <circle cx="150" cy="180" r="121" fill="#f8a799"/>
+    <g transform="rotate(-25 150 178)">
+      <rect x="39" y="89" width="222" height="170" fill="#251636"/>
+      <rect x="43" y="92" width="28" height="162" fill="#ffebce"/>
+      <rect x="74" y="92" width="28" height="162" fill="#ffebce"/>
+      <rect x="105" y="92" width="28" height="162" fill="#ffebce"/>
+      <rect x="136" y="92" width="28" height="162" fill="#ffebce"/>
+      <rect x="167" y="92" width="28" height="162" fill="#ffebce"/>
+      <rect x="198" y="92" width="28" height="162" fill="#ffebce"/>
+      <rect x="229" y="92" width="28" height="162" fill="#ffebce"/>
+      <path d="M73 90V185M104 90V185M166 90V185M197 90V185M228 90V185" stroke="#251636" stroke-width="17"/>
+    </g>
+  </g>
+  <path d="M0 340H300V450H0Z" fill="#100f1a"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif">
+    <text x="150" y="390" font-weight="bold" font-size="25" fill="#fff5df">The Violet Hour</text>
+    <text x="150" y="421" letter-spacing="3" font-size="10" fill="#d663ac">DEMO · SAMPLE DATA</text>
+  </g>
+</svg>

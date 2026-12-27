@@ -22,7 +22,6 @@ class LibraryErrors {
         return switch (error.reason()) {
             case INVALID_REQUEST -> invalidRequest();
             case ITEM_NOT_FOUND -> error(404, code, "This item is no longer in your library.");
-            case SOURCE_MISMATCH -> error(409, code, "Select a title from the active catalog.");
             case SERIES_REQUIRED -> error(422, code, "Only series can be in progress or have episodes.");
             case PROGRESS_REQUIRED -> error(422, code, "Save a season and episode first.");
             case INVALID_PROGRESS -> error(422, code, "Season and episode must be positive integers.");
@@ -33,6 +32,8 @@ class LibraryErrors {
     ResponseEntity<ErrorBody> catalogError(CatalogException error) {
         var code = error.reason().name();
         return switch (error.reason()) {
+            case INVALID_REQUEST -> invalidRequest();
+            case SOURCE_MISMATCH -> error(409, code, "Select a title from the active catalog.");
             case MEDIA_NOT_FOUND -> error(404, code, "This title is unavailable.");
             case CATALOG_UNCONFIGURED -> error(503, code, "The real catalog is not configured.");
             case CATALOG_UNAVAILABLE -> error(503, code, "The catalog is unavailable. Try again later.");
@@ -64,7 +65,7 @@ class LibraryErrors {
         }
         // Never echo SQL, credentials or provider replies from an exception message.
         System.getLogger(LibraryErrors.class.getName()).log(System.Logger.Level.ERROR,
-                "Library request failed: {0}", failure.getClass().getName());
+                "API request failed: {0}", failure.getClass().getName());
         return error(500, "INTERNAL_ERROR", "Unable to complete the request. Try again.");
     }
 

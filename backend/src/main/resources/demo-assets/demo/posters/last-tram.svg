@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img">
+  <title>The Last Tram · Demo artwork</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#522041"/><stop offset="1" stop-color="#fa8a51"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="#100f1a"/>
+  <rect width="300" height="340" fill="url(#sky)"/>
+  <g>
+    <circle cx="149" cy="160" r="97" fill="#ffd675"/>
+    <path d="M0 105H34V184H54V144H75V240H219V190H245V98H272V65H300V355H0Z" fill="#43203c"/>
+    <path d="M0 41L150 129 300 41M150 129V155M114 261L11 354M186 261L289 354" stroke="#ffc46b" stroke-width="4" fill="none"/>
+    <rect x="85" y="146" width="130" height="138" rx="23" fill="#de3b37"/>
+    <path d="M97 170H146V223H97ZM154 170H203V223H154Z" fill="#1e1932"/>
+    <path d="M85 231H215" stroke="#ffd675" stroke-width="6"/>
+    <g fill="#fff5b4"><circle cx="109" cy="257" r="10"/><circle cx="191" cy="257" r="10"/></g>
+  </g>
+  <path d="M0 340H300V450H0Z" fill="#100f1a"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif">
+    <text x="150" y="390" font-weight="bold" font-size="28" fill="#fff5df">The Last Tram</text>
+    <text x="150" y="421" letter-spacing="3" font-size="10" fill="#fa8a51">DEMO · SAMPLE DATA</text>
+  </g>
+</svg>

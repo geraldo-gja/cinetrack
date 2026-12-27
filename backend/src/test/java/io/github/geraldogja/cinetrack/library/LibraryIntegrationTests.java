@@ -7,6 +7,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import io.github.geraldogja.cinetrack.catalog.Catalog;
 import io.github.geraldogja.cinetrack.catalog.CatalogException;
@@ -38,7 +39,7 @@ class LibraryIntegrationTests {
 
     private final PostgreSQLContainer db = database("cinetrack_demo");
     private final AtomicInteger lookups = new AtomicInteger();
-    private volatile Catalog provider;
+    private volatile Function<MediaKey, Catalog.Details> provider;
     private TestLibraryApi api;
 
     private static PostgreSQLContainer database(String name) {
@@ -52,7 +53,7 @@ class LibraryIntegrationTests {
         api = new TestLibraryApi(db, "demo", key -> {
             lookups.incrementAndGet();
             assertFalse(TransactionSynchronizationManager.isActualTransactionActive());
-            return provider.lookup(key);
+            return provider.apply(key);
         });
     }
 
@@ -279,9 +280,9 @@ class LibraryIntegrationTests {
     }
 
     @Test
-    void demoWithoutACatalogKeepsLocalEditsAndDeletions() throws Exception {
+    void demoDuringCatalogOutageKeepsLocalEditsAndDeletions() throws Exception {
         var saved = api.save(SERIES, 201);
-        try (var offline = new TestLibraryApi(db, "demo", null)) {
+        try (var offline = new TestLibraryApi(db, "demo", key -> { throw new CatalogException(CATALOG_UNAVAILABLE); })) {
             offline.expectError("POST", "", MOVIE, 503, "CATALOG_UNAVAILABLE");
             var updated = offline.progress(path(saved), 2, 4);
             assertEquals(updated, offline.save(SERIES, 200));

@@ -1,4 +1,4 @@
-package io.github.geraldogja.cinetrack.library;
+package io.github.geraldogja.cinetrack.catalog;
 
 import java.util.List;
 
@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "media")
-class Media {
+public class Media {
 
     @Id
     private Long id;
@@ -33,12 +33,15 @@ class Media {
 
     protected Media() {}
 
-    boolean isSeries() {
+    public boolean isSeries() {
         return mediaType == MediaType.SERIES;
     }
 
-    LibraryView.Media view() {
-        return new LibraryView.Media(source, mediaType, externalId, title, originalTitle, releaseYear,
-                posterUrl, overview, List.of(genres), runtimeMinutes);
+    Catalog.Details details() {
+        return new Catalog.Details(title, originalTitle, releaseYear, posterUrl, overview, List.of(genres), runtimeMinutes);
+    }
+
+    public MediaView view() {
+        return MediaView.of(new MediaKey(source, mediaType, externalId), details());
     }
 }

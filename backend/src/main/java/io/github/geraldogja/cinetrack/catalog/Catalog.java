@@ -3,10 +3,13 @@ package io.github.geraldogja.cinetrack.catalog;
 import java.util.List;
 import java.util.Objects;
 
-@FunctionalInterface
 public interface Catalog {
 
     Details lookup(MediaKey key);
+
+    Page search(String query, int page);
+
+    record Page(boolean hasNext, List<MediaView> results) {}
 
     record Details(String title, String originalTitle, Integer releaseYear, String posterUrl,
                    String overview, List<String> genres, Integer runtimeMinutes) {

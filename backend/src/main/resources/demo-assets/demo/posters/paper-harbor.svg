@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img">
+  <title>Paper Harbor · Demo artwork</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#194869"/><stop offset="1" stop-color="#82c9bf"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="#100f1a"/>
+  <rect width="300" height="340" fill="url(#sky)"/>
+  <g>
+    <circle cx="210" cy="140" r="52" fill="#ffdb9c"/>
+    <path d="M0 192L72 144 178 203 300 130V330H0Z" fill="#245069"/>
+    <path d="M0 224H300V360H0Z" fill="#122d46"/>
+    <path d="M30 212L149 243 267 212 211 272H88Z" fill="#efb46f"/>
+    <path d="M74 224L152 106 151 242Z" fill="ivory"/>
+    <path d="M152 106L226 223 151 242Z" fill="#bfdbd0"/>
+    <path d="M82 287H221M107 299H177M140 311H209" stroke="#82c9bf" stroke-width="3"/>
+  </g>
+  <path d="M0 340H300V450H0Z" fill="#100f1a"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif">
+    <text x="150" y="390" font-weight="bold" font-size="28" fill="#fff5df">Paper Harbor</text>
+    <text x="150" y="421" letter-spacing="3" font-size="10" fill="#82c9bf">DEMO · SAMPLE DATA</text>
+  </g>
+</svg>
