@@ -1,4 +1,46 @@
-name: cinetrack
+name: cinetrack-${CINETRACK_MODE:-demo}
 
-# Services will be added as the application modules become available.
-services: {}
+services:
+  db:
+    build: ./infra/postgres
+    environment:
+      POSTGRES_DB: cinetrack_${CINETRACK_MODE:-demo}
+      POSTGRES_PASSWORD_FILE: /proc/sys/kernel/random/uuid
+    volumes:
+      - data:/var/lib/postgresql
+      - credentials:/run/cinetrack
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CINETRACK_MODE: ${CINETRACK_MODE:-demo}
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_CONFIG_IMPORT: configtree:/run/cinetrack/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/cinetrack_${CINETRACK_MODE:-demo}
+      SPRING_DATASOURCE_USERNAME: cinetrack
+      SERVER_ADDRESS: 0.0.0.0
+    volumes:
+      - credentials:/run/cinetrack:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  data:
+    name: ${COMPOSE_PROJECT_NAME}_${CINETRACK_MODE:-demo}_data
+  credentials:
+    name: ${COMPOSE_PROJECT_NAME}_${CINETRACK_MODE:-demo}_credentials
