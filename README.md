@@ -8,19 +8,25 @@ The Spring Boot API starts locally and exposes a health check. Catalog search, p
 
 ## Run the API
 
-Set `JAVA_HOME` to a JDK 21 installation. The included Maven Wrapper downloads Maven and dependencies on the first run. No database, Docker service, or API credentials are required.
+Install an up-to-date JDK 25. If Gradle cannot find it, set `JAVA_HOME` to its installation directory. The Gradle Wrapper downloads the pinned Gradle distribution and resolves dependencies on the first run. No database, Docker service, or API credentials are required.
 
 From the repository root, build, test, and start the API in PowerShell.
 
 ```powershell
 cd backend
-.\mvnw.cmd clean verify
-java -jar target/cinetrack-0.1.0-SNAPSHOT.jar
+.\gradlew.bat clean build
+.\gradlew.bat bootRun
 ```
 
-On macOS or Linux, use `./mvnw clean verify` for the build. Open [the health endpoint](http://127.0.0.1:8080/actuator/health) and expect HTTP 200 with `{"status":"UP"}`. Press Ctrl+C to stop the server.
+On macOS or Linux, run `./gradlew clean build` and `./gradlew bootRun` from `backend/`. To run the packaged application directly, use `java -jar build/libs/cinetrack-0.1.0-SNAPSHOT.jar` with Java 25.
+
+Open [the health endpoint](http://127.0.0.1:8080/actuator/health) and expect HTTP 200 with `{"status":"UP"}`. Press Ctrl+C to stop the server.
 
 The API listens on `127.0.0.1:8080` by default. Set `SERVER_PORT` before starting the JAR to use another port. Keep `SERVER_ADDRESS` on loopback for local use because this version has no authentication.
+
+## Backend dependencies
+
+The Java application uses Gradle's Kotlin DSL. When changing dependencies in `backend/build.gradle.kts`, run `./gradlew build --write-locks` (or `.\gradlew.bat build --write-locks` on Windows) from `backend/`. Review and commit the updated `gradle.lockfile` with the build changes.
 
 ## Repository layout
 
