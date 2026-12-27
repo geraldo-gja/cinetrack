@@ -1,0 +1,1064 @@
+openapi: 3.1.0
+info:
+  title: CineTrack API
+  version: 0.1.0
+  description: Design contract for the local single-user release. Operations are planned. Use the same
+    JSON in demo and real modes. Examples are independent snapshots.
+servers:
+  - url: http://127.0.0.1:8080/api/v1
+    description: Local API. Adjust the port to match the server.
+security: []
+paths:
+  /config:
+    get:
+      tags:
+        - Runtime
+      operationId: getConfig
+      summary: Read the active mode
+      description: Reports configuration without contacting the catalog. No credentials or connection
+        strings.
+      responses:
+        '200':
+          description: Startup configuration.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppConfig'
+              examples:
+                demo:
+                  value:
+                    mode: DEMO
+                    catalog: CONFIGURED
+                missingToken:
+                  value:
+                    mode: REAL
+                    catalog: UNCONFIGURED
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /catalog/search:
+    get:
+      tags:
+        - Catalog
+      operationId: searchCatalog
+      summary: Search movies and series
+      description: Trim q and reject blank input. Preserve catalog rank and exclude people. Use hasNext
+        to advance even if a filtered page is empty.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            pattern: \S
+          example: Night Signal
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+            default: 1
+          example: 1
+      responses:
+        '200':
+          description: One page. A null libraryItemId means the title is not saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPage'
+              examples:
+                homonyms:
+                  value:
+                    page: 1
+                    hasNext: false
+                    results:
+                      - media:
+                          source: DEMO
+                          mediaType: MOVIE
+                          externalId: '42'
+                          title: Night Signal
+                          originalTitle: null
+                          releaseYear: 2018
+                          posterUrl: null
+                          overview: null
+                          genres:
+                            - Drama
+                          runtimeMinutes: 98
+                        libraryItemId: null
+                      - media:
+                          source: DEMO
+                          mediaType: SERIES
+                          externalId: '42'
+                          title: Night Signal
+                          originalTitle: null
+                          releaseYear: 2024
+                          posterUrl: null
+                          overview: Two operators trace a signal across the coast.
+                          genres:
+                            - Drama
+                          runtimeMinutes: 42
+                        libraryItemId: null
+                empty:
+                  value:
+                    page: 1
+                    hasNext: false
+                    results: []
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /catalog/{source}/{mediaType}/{externalId}:
+    get:
+      tags:
+        - Catalog
+      operationId: getDetails
+      summary: Look up a specific title
+      description: Resolve the full catalog key. Include any available genre and runtime information.
+      parameters:
+        - name: source
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - DEMO
+              - TMDB
+          example: DEMO
+        - name: mediaType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - MOVIE
+              - SERIES
+          example: SERIES
+        - name: externalId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[1-9][0-9]*$
+            description: Canonical positive decimal string from the active catalog.
+          example: '42'
+      responses:
+        '200':
+          description: Normalized details and local membership.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogHit'
+              examples:
+                saved:
+                  value:
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    libraryItemId: 10000000-0000-4000-8000-000000000001
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+        '404':
+          $ref: '#/components/responses/MissingMedia'
+        '409':
+          $ref: '#/components/responses/WrongSource'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /library:
+    get:
+      tags:
+        - Library
+      operationId: getLibrary
+      summary: Read the three views and the home highlight
+      description: Read local snapshots in one consistent query. Group by status. A null featuredItemId
+        puts search first.
+      responses:
+        '200':
+          description: Most recent additions first. The highlight uses progress time.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Library'
+              examples:
+                afterCorrection:
+                  value:
+                    items:
+                      - id: 10000000-0000-4000-8000-000000000002
+                        media:
+                          source: DEMO
+                          mediaType: SERIES
+                          externalId: '43'
+                          title: Paper Harbor
+                          originalTitle: null
+                          releaseYear: 2025
+                          posterUrl: null
+                          overview: null
+                          genres:
+                            - Drama
+                          runtimeMinutes: null
+                        status: IN_PROGRESS
+                        progress:
+                          season: 1
+                          episode: 2
+                          updatedAt: '2026-12-27T10:05:00Z'
+                      - id: 10000000-0000-4000-8000-000000000001
+                        media:
+                          source: DEMO
+                          mediaType: SERIES
+                          externalId: '42'
+                          title: Night Signal
+                          originalTitle: null
+                          releaseYear: 2024
+                          posterUrl: null
+                          overview: Two operators trace a signal across the coast.
+                          genres:
+                            - Drama
+                          runtimeMinutes: 42
+                        status: IN_PROGRESS
+                        progress:
+                          season: 1
+                          episode: 3
+                          updatedAt: '2026-12-27T10:10:00Z'
+                    featuredItemId: 10000000-0000-4000-8000-000000000001
+                empty:
+                  value:
+                    items: []
+                    featuredItemId: null
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Library
+      operationId: saveTitle
+      summary: Save a title once
+      description: Return an existing item before calling the catalog. For new items, load permitted metadata
+        from the active source and save to Watchlist. A repeated save never changes state or progress.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaKey'
+            examples:
+              series:
+                value:
+                  source: DEMO
+                  mediaType: SERIES
+                  externalId: '42'
+              movie:
+                value:
+                  source: DEMO
+                  mediaType: MOVIE
+                  externalId: '42'
+      responses:
+        '201':
+          description: New library item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+              examples:
+                saved:
+                  value:
+                    id: 10000000-0000-4000-8000-000000000001
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    status: WATCHLIST
+                    progress: null
+        '200':
+          description: Already saved, including a concurrent winner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+              examples:
+                unchanged:
+                  value:
+                    id: 10000000-0000-4000-8000-000000000001
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    status: IN_PROGRESS
+                    progress:
+                      season: 1
+                      episode: 3
+                      updatedAt: '2026-12-27T10:10:00Z'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+        '404':
+          $ref: '#/components/responses/MissingMedia'
+        '409':
+          $ref: '#/components/responses/WrongSource'
+        '415':
+          $ref: '#/components/responses/UnsupportedBody'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /library/{itemId}:
+    patch:
+      tags:
+        - Library
+      operationId: changeStatus
+      summary: Move to a different view
+      description: Keep the last recorded progress. IN_PROGRESS requires a series with existing progress.
+        Undo a status change by sending the previous status.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 10000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChange'
+            examples:
+              watched:
+                value:
+                  status: WATCHED
+              undo:
+                value:
+                  status: IN_PROGRESS
+      responses:
+        '200':
+          description: New or unchanged state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+              examples:
+                watched:
+                  value:
+                    id: 10000000-0000-4000-8000-000000000001
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    status: WATCHED
+                    progress:
+                      season: 1
+                      episode: 3
+                      updatedAt: '2026-12-27T10:10:00Z'
+                undo:
+                  value:
+                    id: 10000000-0000-4000-8000-000000000001
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    status: IN_PROGRESS
+                    progress:
+                      season: 1
+                      episode: 3
+                      updatedAt: '2026-12-27T10:10:00Z'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/MissingItem'
+        '415':
+          $ref: '#/components/responses/UnsupportedBody'
+        '422':
+          $ref: '#/components/responses/InvalidTransition'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Library
+      operationId: removeItem
+      summary: Remove the item and its progress
+      description: A new save starts fresh. This does not delete the catalog title.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 10000000-0000-4000-8000-000000000001
+      responses:
+        '204':
+          description: Removed. No response body.
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/MissingItem'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /library/{itemId}/progress:
+    put:
+      tags:
+        - Library
+      operationId: setProgress
+      summary: Record the last watched episode
+      description: For series only. Save both coordinates and IN_PROGRESS together. A correction can move
+        backwards. Repeating the same position keeps its timestamp.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 10000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgressInput'
+            examples:
+              initial:
+                value:
+                  season: 1
+                  episode: 5
+              correction:
+                value:
+                  season: 1
+                  episode: 3
+      responses:
+        '200':
+          description: Stored position with a server timestamp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+              examples:
+                initial:
+                  value:
+                    id: 10000000-0000-4000-8000-000000000001
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    status: IN_PROGRESS
+                    progress:
+                      season: 1
+                      episode: 5
+                      updatedAt: '2026-12-27T10:00:00Z'
+                corrected:
+                  value:
+                    id: 10000000-0000-4000-8000-000000000001
+                    media:
+                      source: DEMO
+                      mediaType: SERIES
+                      externalId: '42'
+                      title: Night Signal
+                      originalTitle: null
+                      releaseYear: 2024
+                      posterUrl: null
+                      overview: Two operators trace a signal across the coast.
+                      genres:
+                        - Drama
+                      runtimeMinutes: 42
+                    status: IN_PROGRESS
+                    progress:
+                      season: 1
+                      episode: 3
+                      updatedAt: '2026-12-27T10:10:00Z'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          $ref: '#/components/responses/MissingItem'
+        '415':
+          $ref: '#/components/responses/UnsupportedBody'
+        '422':
+          $ref: '#/components/responses/InvalidProgress'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /suggestions:
+    get:
+      tags:
+        - Help Me Choose
+      operationId: suggestTitles
+      summary: Filter the current Watchlist
+      description: Select one local preset. Match exact normalized genres or a known duration at or below
+        the limit. Sort by added time descending and ID ascending. Return at most three distinct IDs.
+      parameters:
+        - name: preset
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - DRAMA
+              - COMEDY
+              - UP_TO_45_MIN
+              - UP_TO_120_MIN
+          example: UP_TO_45_MIN
+      responses:
+        '200':
+          description: The outcome distinguishes an empty Watchlist from no matches.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestions'
+              examples:
+                matched:
+                  value:
+                    preset: UP_TO_45_MIN
+                    outcome: MATCHES
+                    results:
+                      - itemId: 10000000-0000-4000-8000-000000000001
+                        reason: 42 minutes per episode, within 45 minutes.
+                genre:
+                  value:
+                    preset: DRAMA
+                    outcome: MATCHES
+                    results:
+                      - itemId: 10000000-0000-4000-8000-000000000003
+                        reason: Matches Drama.
+                empty:
+                  value:
+                    preset: DRAMA
+                    outcome: EMPTY_WATCHLIST
+                    results: []
+                noMatch:
+                  value:
+                    preset: UP_TO_45_MIN
+                    outcome: NO_MATCHES
+                    results: []
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    AppConfig:
+      type: object
+      additionalProperties: false
+      required:
+        - mode
+        - catalog
+      properties:
+        mode:
+          type: string
+          enum:
+            - DEMO
+            - REAL
+        catalog:
+          type: string
+          enum:
+            - CONFIGURED
+            - UNCONFIGURED
+      if:
+        properties:
+          mode:
+            const: DEMO
+      then:
+        properties:
+          catalog:
+            const: CONFIGURED
+    MediaKey:
+      type: object
+      additionalProperties: false
+      required:
+        - source
+        - mediaType
+        - externalId
+      properties:
+        source:
+          type: string
+          enum:
+            - DEMO
+            - TMDB
+        mediaType:
+          type: string
+          enum:
+            - MOVIE
+            - SERIES
+        externalId:
+          type: string
+          pattern: ^[1-9][0-9]*$
+          description: Canonical positive decimal string from the active catalog.
+    Media:
+      type: object
+      additionalProperties: false
+      required:
+        - source
+        - mediaType
+        - externalId
+        - title
+        - originalTitle
+        - releaseYear
+        - posterUrl
+        - overview
+        - genres
+        - runtimeMinutes
+      properties:
+        source:
+          type: string
+          enum:
+            - DEMO
+            - TMDB
+        mediaType:
+          type: string
+          enum:
+            - MOVIE
+            - SERIES
+        externalId:
+          type: string
+          pattern: ^[1-9][0-9]*$
+          description: Canonical positive decimal string from the active catalog.
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        originalTitle:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        releaseYear:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 9999
+        posterUrl:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+          format: uri-reference
+          description: Local path in demo or permitted HTTPS URL in real mode.
+        overview:
+          type:
+            - string
+            - 'null'
+          minLength: 1
+        genres:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        runtimeMinutes:
+          type:
+            - integer
+            - 'null'
+          minimum: 1
+          maximum: 2147483647
+          description: Whole film or representative single episode. Unknown is null.
+    CatalogHit:
+      type: object
+      additionalProperties: false
+      required:
+        - media
+        - libraryItemId
+      properties:
+        media:
+          $ref: '#/components/schemas/Media'
+        libraryItemId:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    SearchPage:
+      type: object
+      additionalProperties: false
+      required:
+        - page
+        - hasNext
+        - results
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        hasNext:
+          type: boolean
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogHit'
+    StatusChange:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - WATCHLIST
+            - IN_PROGRESS
+            - WATCHED
+    ProgressInput:
+      type: object
+      additionalProperties: false
+      required:
+        - season
+        - episode
+      properties:
+        season:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        episode:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    Progress:
+      type: object
+      additionalProperties: false
+      required:
+        - season
+        - episode
+        - updatedAt
+      properties:
+        season:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        episode:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        updatedAt:
+          type: string
+          format: date-time
+          pattern: Z$
+    LibraryItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - media
+        - status
+        - progress
+      properties:
+        id:
+          type: string
+          format: uuid
+        media:
+          $ref: '#/components/schemas/Media'
+        status:
+          type: string
+          enum:
+            - WATCHLIST
+            - IN_PROGRESS
+            - WATCHED
+        progress:
+          oneOf:
+            - $ref: '#/components/schemas/Progress'
+            - type: 'null'
+      allOf:
+        - if:
+            properties:
+              status:
+                const: IN_PROGRESS
+          then:
+            properties:
+              progress:
+                $ref: '#/components/schemas/Progress'
+        - if:
+            properties:
+              media:
+                properties:
+                  mediaType:
+                    const: MOVIE
+          then:
+            properties:
+              progress:
+                type: 'null'
+              status:
+                type: string
+                enum:
+                  - WATCHLIST
+                  - WATCHED
+    Library:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - featuredItemId
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryItem'
+        featuredItemId:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    Suggestion:
+      type: object
+      additionalProperties: false
+      required:
+        - itemId
+        - reason
+      properties:
+        itemId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+    Suggestions:
+      type: object
+      additionalProperties: false
+      required:
+        - preset
+        - outcome
+        - results
+      properties:
+        preset:
+          type: string
+          enum:
+            - DRAMA
+            - COMEDY
+            - UP_TO_45_MIN
+            - UP_TO_120_MIN
+        outcome:
+          type: string
+          enum:
+            - MATCHES
+            - EMPTY_WATCHLIST
+            - NO_MATCHES
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+          maxItems: 3
+      if:
+        properties:
+          outcome:
+            const: MATCHES
+      then:
+        properties:
+          results:
+            minItems: 1
+      else:
+        properties:
+          results:
+            maxItems: 0
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z][A-Z_]*$
+        message:
+          type: string
+          minLength: 1
+  responses:
+    InvalidRequest:
+      description: Malformed JSON, unknown fields or invalid parameters. No write.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            INVALID_REQUEST:
+              value:
+                code: INVALID_REQUEST
+                message: Check the request fields and values.
+    MissingItem:
+      description: No item with this ID in the active library.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            ITEM_NOT_FOUND:
+              value:
+                code: ITEM_NOT_FOUND
+                message: This item is no longer in your library.
+    MissingMedia:
+      description: The active catalog does not contain this key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            MEDIA_NOT_FOUND:
+              value:
+                code: MEDIA_NOT_FOUND
+                message: This title is unavailable.
+    WrongSource:
+      description: The source does not match the active mode.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            SOURCE_MISMATCH:
+              value:
+                code: SOURCE_MISMATCH
+                message: Select a title from the active catalog.
+    InvalidTransition:
+      description: The requested state needs a series with saved progress.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            SERIES_REQUIRED:
+              value:
+                code: SERIES_REQUIRED
+                message: Only series can be in progress.
+            PROGRESS_REQUIRED:
+              value:
+                code: PROGRESS_REQUIRED
+                message: Save a season and episode first.
+    InvalidProgress:
+      description: Episode tracking requires a series and positive integers.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            SERIES_REQUIRED:
+              value:
+                code: SERIES_REQUIRED
+                message: Only series can have episodes.
+            INVALID_PROGRESS:
+              value:
+                code: INVALID_PROGRESS
+                message: Season and episode must be positive integers.
+    RateLimited:
+      description: Catalog request limit reached.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            CATALOG_RATE_LIMITED:
+              value:
+                code: CATALOG_RATE_LIMITED
+                message: Too many catalog requests. Try again later.
+      headers:
+        Retry-After:
+          description: Seconds until retry, when known.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 30
+    Unavailable:
+      description: Missing server configuration or provider failure. No demo fallback.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            CATALOG_UNCONFIGURED:
+              value:
+                code: CATALOG_UNCONFIGURED
+                message: The real catalog is not configured.
+            CATALOG_UNAVAILABLE:
+              value:
+                code: CATALOG_UNAVAILABLE
+                message: The catalog is unavailable. Try again later.
+    Timeout:
+      description: The catalog did not respond in time.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            CATALOG_TIMEOUT:
+              value:
+                code: CATALOG_TIMEOUT
+                message: The catalog timed out. Try again.
+    UnsupportedBody:
+      description: Requests with a body must use application/json.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            UNSUPPORTED_MEDIA_TYPE:
+              value:
+                code: UNSUPPORTED_MEDIA_TYPE
+                message: Send a JSON body.
+    InternalError:
+      description: Unexpected failure. Roll back any open write transaction.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            INTERNAL_ERROR:
+              value:
+                code: INTERNAL_ERROR
+                message: Unable to complete the request. Try again.
