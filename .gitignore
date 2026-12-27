@@ -50,3 +50,23 @@ secrets.*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Java build output and local caches
+/backend/target/
+/backend/build/
+/backend/out/
+/backend/.gradle/
+*.class
+
+# Angular dependencies, build output and test reports
+node_modules/
+.angular/
+/frontend/dist/
+/frontend/out-tsc/
+coverage/
+*.tsbuildinfo
+
+# Runtime data and logs
+*.log
+/infra/data/
+/infra/volumes/
