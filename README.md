@@ -4,7 +4,23 @@ CineTrack is a personal movie and TV tracker. The first release will let you sea
 
 ## Project status
 
-This repository contains the initial project structure. The application cannot be started yet. The root Compose file reserves the project name and currently defines no services.
+The Spring Boot API starts locally and exposes a health check. Catalog search, persistence, and the web client are still in development. The root Compose file reserves the project name and currently defines no services.
+
+## Run the API
+
+Set `JAVA_HOME` to a JDK 21 installation. The included Maven Wrapper downloads Maven and dependencies on the first run. No database, Docker service, or API credentials are required.
+
+From the repository root, build, test, and start the API in PowerShell.
+
+```powershell
+cd backend
+.\mvnw.cmd clean verify
+java -jar target/cinetrack-0.1.0-SNAPSHOT.jar
+```
+
+On macOS or Linux, use `./mvnw clean verify` for the build. Open [the health endpoint](http://127.0.0.1:8080/actuator/health) and expect HTTP 200 with `{"status":"UP"}`. Press Ctrl+C to stop the server.
+
+The API listens on `127.0.0.1:8080` by default. Set `SERVER_PORT` before starting the JAR to use another port. Keep `SERVER_ADDRESS` on loopback for local use because this version has no authentication.
 
 ## Repository layout
 
