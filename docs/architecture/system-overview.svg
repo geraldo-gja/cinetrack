@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" role="img" aria-labelledby="title description">
+  <title id="title">CineTrack v0.1.0 system architecture</title>
+  <desc id="description">Angular calls a single Spring Boot API. At startup the API selects either the independent demo catalog and demo database or TMDB and a separate real database. Only the catalog uses TMDB. Suggestions filter saved data locally.</desc>
+  <style>
+    text { font-family: 'Segoe UI', sans-serif; fill: #202636; font-size: 19px }
+    .label { font-size: 16px; font-weight: 700; letter-spacing: 1.5px }
+    .h { font-size: 26px; font-weight: 700 }
+    .big { font-size: 39px; font-weight: 700 }
+    .muted { fill: #535e70 }
+    .white { fill: #fff }
+    .demo { fill: #006a62 }
+    .real { fill: #b41340 }
+    .wire { fill: none; stroke-width: 3; stroke-linejoin: round }
+  </style>
+  <rect width="1440" height="920" fill="#f6f7fa"/>
+  <rect width="1440" height="125" fill="#181c29"/>
+  <rect width="10" height="125" fill="#e52b53"/>
+  <text x="48" y="50" class="label white">CINETRACK    /    V0.1.0</text>
+  <text x="46" y="96" class="big white">System architecture</text>
+  <text x="978" y="76" class="white">Local deployment   /   Single user   /   No AI</text>
+  <text x="48" y="176" class="label muted">01    BROWSER</text>
+  <text x="453" y="176" class="label muted">02    BACKEND</text>
+  <text x="1010" y="176" class="label muted">03    CATALOG AND STORAGE</text>
+  <rect x="46" y="214" width="287" height="535" rx="14" fill="#fff" stroke="#cbd2de"/>
+  <text x="69" y="264" class="h">Angular</text>
+  <text x="69" y="298" class="muted">TypeScript + SCSS</text>
+  <text x="69" y="367" class="h">Search &amp; details</text>
+  <text x="69" y="398" class="muted">Movies and TV shows</text>
+  <text x="69" y="455" class="h">Library</text>
+  <text x="69" y="486" class="muted">Watchlist · Watched</text>
+  <text x="69" y="577" class="h">Edit Progress</text>
+  <text x="69" y="608" class="muted">Native dialog</text>
+  <text x="69" y="668" class="h">Help Me Choose</text>
+  <text x="69" y="699" class="muted">Preset requests</text>
+  <text x="69" y="513" class="muted">Continue Watching</text>
+  <rect x="451" y="214" width="410" height="535" rx="14" fill="#e7ebf2" stroke="#cbd2de"/>
+  <text x="475" y="258" class="h">Spring Boot</text>
+  <text x="475" y="288" class="muted">Java  /  One modular REST API</text>
+  <rect x="469" y="311" width="374" height="112" rx="14" fill="#fff" stroke="#cbd2de"/>
+  <text x="489" y="349" class="h">Catalog</text>
+  <text x="489" y="380" class="">Normalize search results and</text>
+  <text x="489" y="404" class="">details from the active source.</text>
+  <rect x="469" y="442" width="374" height="287" rx="14" fill="#fff" stroke="#cbd2de"/>
+  <text x="489" y="480" class="h">Library and progress</text>
+  <text x="489" y="513" class="">Save each title once. Update list</text>
+  <text x="489" y="539" class="">and episode in one transaction.</text>
+  <path d="M489 568 H822" stroke="#cbd2de"/>
+  <text x="489" y="608" class="h">Suggestions</text>
+  <text x="489" y="642" class="">Filter the current Watchlist by</text>
+  <text x="489" y="668" class="">genre or runtime. Return up to</text>
+  <text x="489" y="694" class="">three matches with reasons.</text>
+  <path class="wire" d="M333 376 H439" stroke="#414d64"/>
+  <path d="M451 376 l-13 -7 v14 Z" fill="#414d64"/>
+  <text x="355" y="340" class="">HTTP</text>
+  <text x="355" y="364" class="">JSON</text>
+  <rect x="1008" y="214" width="386" height="112" rx="14" fill="#e5f5f2" stroke="#a3d8d1"/>
+  <text x="1030" y="243" class="label demo">DEMO   /   DEFAULT</text>
+  <text x="1030" y="276" class="h">Sample catalog</text>
+  <text x="1030" y="306" class="muted">Independent examples</text>
+  <path class="wire" d="M843 338 H910 V270 H996" stroke="#006a62"/>
+  <path d="M1008 270 l-13 -7 v14 Z" fill="#006a62"/>
+  <rect x="1008" y="351" width="386" height="112" rx="14" fill="#fff1f4" stroke="#f0bbc7"/>
+  <text x="1030" y="380" class="label real">REAL   /   EXTERNAL</text>
+  <text x="1030" y="413" class="h">TMDB API</text>
+  <text x="1030" y="443" class="muted">Token held by the backend</text>
+  <path class="wire" d="M843 392 H940 V407 H996" stroke="#b41340"/>
+  <path d="M1008 407 l-13 -7 v14 Z" fill="#b41340"/>
+  <rect x="1008" y="500" width="386" height="112" rx="14" fill="#e5f5f2" stroke="#a3d8d1"/>
+  <text x="1030" y="529" class="label demo">DEMO   /   POSTGRESQL</text>
+  <text x="1030" y="562" class="h">Demo database</text>
+  <text x="1030" y="592" class="muted">Seed once, even if later emptied</text>
+  <path class="wire" d="M843 584 H910 V556 H996" stroke="#006a62"/>
+  <path d="M1008 556 l-13 -7 v14 Z" fill="#006a62"/>
+  <rect x="1008" y="637" width="386" height="112" rx="14" fill="#fff1f4" stroke="#f0bbc7"/>
+  <text x="1030" y="666" class="label real">REAL   /   POSTGRESQL</text>
+  <text x="1030" y="699" class="h">Personal database</text>
+  <text x="1030" y="729" class="muted">Separate data and volume</text>
+  <path class="wire" d="M843 592 H940 V693 H996" stroke="#b41340"/>
+  <path d="M1008 693 l-13 -7 v14 Z" fill="#b41340"/>
+  <rect x="46" y="787" width="1348" height="106" rx="14" fill="#fff" stroke="#cbd2de"/>
+  <text x="69" y="827" class="label">ONE MODE PER STARTUP</text>
+  <text x="69" y="861" class="muted">The API selects a matching catalog and database.</text>
+  <text x="670" y="827" class="label">IF TMDB IS UNAVAILABLE</text>
+  <text x="670" y="861" class="muted">Show a catalog error. Keep saved titles, progress and filters available.</text>
+</svg>
