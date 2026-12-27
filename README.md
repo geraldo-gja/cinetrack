@@ -4,9 +4,9 @@ CineTrack is a personal movie and TV tracker. The first release will let you sea
 
 ## Project status
 
-Docker Compose starts the Spring Boot API and PostgreSQL with an editable demo library. Flyway creates the schema. Spring Data JPA and Hibernate validate it and persist the library and episode progress. The TMDB adapter, suggestions and Angular client are still in development.
+Docker Compose starts the Spring Boot API and PostgreSQL with an editable demo library or a separate personal library backed by TMDB search. Flyway creates the schema. Spring Data JPA and Hibernate validate it and persist the library and episode progress. Suggestions and the Angular client are still in development.
 
-See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. Eight are available in demo mode.
+See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. Eight are available in both configured modes.
 
 ## Start with Docker Compose
 
@@ -43,7 +43,41 @@ Send request bodies as `application/json`. Use the saved item's UUID for `{itemI
 | `PUT /library/{itemId}/progress` | Send `{"season":1,"episode":3}` to record or correct a series checkpoint and move it to Continue Watching. |
 | `DELETE /library/{itemId}` | Remove the item and its checkpoint. Success returns 204. |
 
-**Real mode.** Until the TMDB adapter is available, real catalog queries and new saves return 503 (`CATALOG_UNCONFIGURED`). Existing items remain readable and editable. A key from the other mode returns 409. The API never substitutes demo results for a real lookup.
+### Search TMDB in real mode
+
+Stop the demo with `docker compose down` before using its port for real mode. Obtain a personal [API Read Access Token](https://developer.themoviedb.org/docs/authentication-application) from TMDB. From the repository root in PowerShell 7, run the following commands. The prompt hides the token and keeps it out of command history.
+
+```powershell
+$env:CINETRACK_MODE = 'real'
+$token = Read-Host 'TMDB read access token' -AsSecureString
+try {
+    $env:TMDB_READ_ACCESS_TOKEN = ConvertFrom-SecureString $token -AsPlainText
+    docker compose -f compose.yaml -f compose.tmdb.yaml up --build --wait
+} finally {
+    Remove-Item Env:TMDB_READ_ACCESS_TOKEN -ErrorAction SilentlyContinue
+    $token.Dispose()
+}
+```
+
+The override mounts a secret for the API only. The backend sends it in the Authorization header. The browser receives a public HTTPS poster URL. Keep Docker access private. To stop this instance, run `docker compose -f compose.yaml -f compose.tmdb.yaml down` in the same shell, then `Remove-Item Env:CINETRACK_MODE` to restore the default.
+
+1. [Check configuration](http://127.0.0.1:8080/api/v1/config). Expect `REAL` and `CONFIGURED`. This checks local settings only.
+2. [Search for Fargo](http://127.0.0.1:8080/api/v1/catalog/search?q=Fargo&page=1). Check the type and year. The API keeps TMDB rank, excludes people and signals another page with `hasNext` even if filtering leaves no hits. TMDB serves up to 500 pages.
+3. [Read the series details](http://127.0.0.1:8080/api/v1/catalog/TMDB/SERIES/60622). Details and new saves request English genres and runtime when available. Search uses one upstream request per page. The API uses the longest reported typical episode duration for series.
+
+Without the override, `CINETRACK_MODE=real` starts the library without TMDB. Catalog queries and new saves return 503 (`CATALOG_UNCONFIGURED`). Existing items remain readable and editable. A key from the other mode returns 409. The API never substitutes demo results for a real lookup. Respect `Retry-After` on 429. Retry timeouts (504) or service outages (503) later.
+
+### Saved metadata
+
+Opening details for a saved title refreshes its TMDB metadata on success. A failed request leaves the previous snapshot and your progress intact. Searches and local library reads never renew the cache.
+
+At startup and hourly while running, the real API clears metadata at least 179 days old, including poster URLs. It works without a token. A placeholder such as `Series #60622` keeps the entry recognizable by ID until the next successful detail request. Status, date added and episode progress stay in your library. If you leave the server off for months, no cleanup can run while it is stopped. Clear cached data before prolonged storage and account for backups separately.
+
+### TMDB attribution
+
+This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+
+For any screen using TMDB data or artwork, provide an **About** or **Credits** section with the notice above and an [approved TMDB logo](https://www.themoviedb.org/about/logos-attribution), smaller than the CineTrack brand. Preserve its proportions and approved colors. Link to [TMDB](https://www.themoviedb.org/). Check the [attribution guide](https://developer.themoviedb.org/docs/faq) and [API terms](https://www.themoviedb.org/api-terms-of-use) before release. This setup targets personal, non-commercial use. Review licensing before sharing cached material, changing the intended use or adding AI features. The terms limit caching to six months. Purge TMDB content if the license ends.
 
 ### Verify the database
 
@@ -56,7 +90,7 @@ docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT version, d
 docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT usename, application_name FROM pg_stat_activity WHERE datname = current_database() AND client_addr IS NOT NULL"
 ```
 
-Expect V1 and [the demo-only V2](backend/src/main/resources/db/demo/V2__seed_demo_catalog.sql) once each, plus a PostgreSQL JDBC connection. Real mode runs only V1. V2 also runs when upgrading an existing V1 demo volume and preserves existing items. Reserve V2 for demo data and number future shared migrations from V3. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
+Expect V1, [the demo-only V2](backend/src/main/resources/db/demo/V2__seed_demo_catalog.sql) and [V3](backend/src/main/resources/db/migration/V3__track_tmdb_cache_age.sql) once each, plus a PostgreSQL JDBC connection. Real mode runs V1 and V3. V2 preserves existing demo items during upgrades. V3 marks any prior TMDB metadata of unknown age for cleanup. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
 
 Run `pwsh -File ./infra/verify-compose.ps1` with PowerShell 7.3 or later to verify persistence. In an isolated project, the script searches for a series, saves it and corrects episode 5 to episode 3 over HTTP. It recreates both containers, checks the migration history and highlight, and repeats the save. It then empties the library and recreates both containers again to verify that the examples stay deleted. It removes its own test volumes on exit.
 
@@ -91,7 +125,7 @@ Open [the health endpoint](http://127.0.0.1:8080/actuator/health) and expect HTT
 
 The API listens on `127.0.0.1:8080` by default. Set `SERVER_PORT` before starting the JAR to use another port. Keep `SERVER_ADDRESS` on loopback for local use because this version has no authentication.
 
-## Run the library tests
+## Run the backend tests
 
 The default `standalone` profile exposes the health check without a database. The library uses the `postgres` profile selected by Compose. From `backend/`, run the fast tests and the separate PostgreSQL suite with JDK 25 and Docker running.
 
@@ -100,6 +134,8 @@ The default `standalone` profile exposes the health check without a database. Th
 ```
 
 On macOS or Linux, run `./gradlew clean build integrationTest`. The `build` task alone runs without Docker. The `integrationTest` task uses Testcontainers to start disposable PostgreSQL databases, runs Flyway and sends HTTP requests to local servers on random ports. It covers concurrent saves, corrections, invalid requests, transaction rollback, removal, catalog failures, restart and mode isolation. The first run may download container images. No external API credentials are required.
+
+The fast suite uses a local HTTP server to simulate TMDB responses and failures. To verify the live integration separately, run `./infra/verify-tmdb.ps1 -Token (Read-Host 'TMDB read access token' -AsSecureString)` in PowerShell 7.3 or later. This optional check makes real requests through CineTrack, relies on current catalog entries and removes its disposable Compose project and volumes on exit.
 
 ## Backend dependencies
 
@@ -119,6 +155,6 @@ The Java application uses Gradle's Kotlin DSL. When changing dependencies in `ba
 
 ## Local configuration
 
-The TMDB token placeholder is reserved for the future backend catalog adapter. Leave it empty. Never include credentials in frontend configuration, logs or commits.
+Keep TMDB credentials out of frontend configuration, logs, images and commits. The default Compose file runs without the TMDB secret.
 
 To validate the Compose file from the repository root, run `docker compose config --quiet`. This checks the configuration without starting containers.

@@ -122,6 +122,7 @@ paths:
       operationId: getDetails
       summary: Look up a specific title
       description: Resolve the full catalog key. Include any available genre and runtime information.
+        For a saved TMDB title, success refreshes the cached metadata without changing personal state.
       parameters:
         - name: source
           in: path
