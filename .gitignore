@@ -1,0 +1,52 @@
+# Private notes and local agent tooling (including nested modules)
+HANDOFF.md
+PLANEJAMENTO-PRIVADO.md
+DIARIO-DE-ESTUDOS.md
+*.private.md
+AGENTS.md
+AGENTS.override.md
+.agents/
+.codex/
+skills/
+
+# Environment files and local overrides
+.env
+.env.*
+!.env.example
+.envrc
+*.local
+*.local.*
+application-local*.properties
+application-local*.yml
+application-local*.yaml
+compose.override.yml
+compose.override.yaml
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Credentials and private key material
+.secrets/
+secrets/
+credentials
+credentials.*
+secrets.*
+*.dpapi
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+.npmrc
+.netrc
+
+# Workstation settings
+.idea/
+.vscode/
+*.iml
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+Desktop.ini
