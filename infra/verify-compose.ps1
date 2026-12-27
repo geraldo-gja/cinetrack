@@ -48,8 +48,9 @@ try {
         Assert-ApiReady
         $history = 'SELECT version, checksum, installed_on FROM flyway_schema_history WHERE success ORDER BY installed_rank'
         $before = @(Invoke-TestQuery $history)
-        if ($before.Count -ne 2 -or $before[0] -notmatch '^1\|' -or $before[1] -notmatch '^2\|') {
-            throw 'Expected the schema and the demo migration'
+        if ($before.Count -ne 3 -or $before[0] -notmatch '^1\|' -or $before[1] -notmatch '^2\|' -or
+            $before[2] -notmatch '^3\|') {
+            throw 'Expected the schema, demo data and metadata retention migrations'
         }
         $api = "$(Get-TestApiUrl)/api/v1"
         $library = "$api/library"

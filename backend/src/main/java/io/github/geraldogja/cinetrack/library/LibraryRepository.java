@@ -36,17 +36,6 @@ interface LibraryRepository extends Repository<LibraryItem, UUID> {
 
     @Modifying
     @NativeQuery("""
-            insert into media (source, media_type, external_id, title, original_title, release_year,
-                               poster_url, overview, genres, runtime_minutes)
-            values (:source, :type, :externalId, :title, :originalTitle, :releaseYear,
-                    :posterUrl, :overview, cast(:genres as text[]), :runtimeMinutes)
-            on conflict (source, media_type, external_id) do nothing
-            """)
-    void insertMedia(String source, String type, String externalId, String title, String originalTitle,
-                     Integer releaseYear, String posterUrl, String overview, String[] genres, Integer runtimeMinutes);
-
-    @Modifying
-    @NativeQuery("""
             insert into library_items (media_id)
             select id from media where source = :source and media_type = :type and external_id = :externalId
             on conflict (media_id) do nothing

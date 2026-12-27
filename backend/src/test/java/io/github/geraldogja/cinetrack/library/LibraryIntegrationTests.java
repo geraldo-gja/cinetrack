@@ -296,6 +296,70 @@ class LibraryIntegrationTests {
     }
 
     @Test
+    void expiresOnlyOldMetadataOfflineAndRefreshesSavedDetailsWithoutChangingProgress() throws Exception {
+        try (var realDb = database("cinetrack_real")) {
+            realDb.start();
+            JsonNode original;
+            var old = new Catalog.Details("Cached title", "Original", 2024, "https://example.org/a.jpg",
+                    "Cached synopsis", List.of("Drama"), 45);
+            try (var real = new TestLibraryApi(realDb, "real", key -> old)) {
+                var saved = real.save(REAL, 201);
+                original = real.progress(path(saved), 2, 7);
+                real.save(REAL.replace("SERIES", "MOVIE"), 201);
+            }
+            try (var connection = realDb.createConnection(""); var sql = connection.createStatement()) {
+                assertEquals(2, sql.executeUpdate("""
+                        update media set tmdb_cached_at = current_timestamp -
+                            case media_type when 'SERIES' then interval '179 days' else interval '178 days' end
+                        where tmdb_cached_at is not null
+                        """));
+            }
+            JsonNode expired;
+            try (var offline = new TestLibraryApi(realDb, "real", null)) {
+                expired = offline.save(REAL, 200);
+                JSONAssert.assertEquals("""
+                        {"source":"TMDB","mediaType":"SERIES","externalId":"42","title":"Series #42",
+                         "originalTitle":null,"releaseYear":null,"posterUrl":null,"overview":null,
+                         "genres":[],"runtimeMinutes":null}
+                        """, expired.get("media").toString(), true);
+                assertEquals(original.get("progress"), expired.get("progress"));
+                assertEquals(original.get("id"), offline.list().get("featuredItemId"));
+                assertEquals("Cached title", offline.save(REAL.replace("SERIES", "MOVIE"), 200)
+                        .at("/media/title").asString());
+            }
+            var calls = new AtomicInteger();
+            try (var real = new TestLibraryApi(realDb, "real", key -> {
+                assertFalse(TransactionSynchronizationManager.isActualTransactionActive());
+                if (calls.getAndIncrement() == 0) {
+                    throw new CatalogException(CATALOG_TIMEOUT);
+                }
+                return details(key);
+            })) {
+                String path = "/catalog/TMDB/SERIES/42";
+                real.get(path, 504);
+                assertEquals(expired, real.save(REAL, 200));
+                var refreshed = real.get(path, 200);
+                var saved = real.save(REAL, 200);
+                assertEquals(refreshed.get("media"), saved.get("media"));
+                assertEquals("Night Signal", saved.at("/media/title").asString());
+                for (String field : List.of("id", "status", "addedAt", "progress")) {
+                    assertEquals(original.get(field), saved.get(field));
+                }
+                real.get("/catalog/TMDB/SERIES/43", 200);
+                assertEquals(2, real.list().get("items").size());
+                try (var connection = realDb.createConnection(""); var sql = connection.createStatement();
+                     var rows = sql.executeQuery("""
+                             select count(*), count(tmdb_cached_at) from media
+                             """)) {
+                    assertTrue(rows.next());
+                    assertEquals(2, rows.getLong(1));
+                    assertEquals(2, rows.getLong(2));
+                }
+            }
+        }
+    }
+
+    @Test
     void separateRealLibrarySurvivesRestartWithoutACatalog() throws Exception {
         var demo = api.save(SERIES, 201);
         try (var realDb = database("cinetrack_real")) {

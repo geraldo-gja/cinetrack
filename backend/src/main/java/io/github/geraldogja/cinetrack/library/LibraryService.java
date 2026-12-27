@@ -7,6 +7,7 @@ import io.github.geraldogja.cinetrack.catalog.ActiveCatalog;
 import io.github.geraldogja.cinetrack.catalog.Catalog;
 import io.github.geraldogja.cinetrack.catalog.MediaKey;
 import io.github.geraldogja.cinetrack.catalog.MediaKey.Source;
+import io.github.geraldogja.cinetrack.catalog.MediaSnapshots;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +22,15 @@ class LibraryService {
     record SaveResult(LibraryView.Item item, boolean created) {}
 
     private final LibraryRepository repository;
+    private final MediaSnapshots snapshots;
     private final TransactionTemplate transactions;
     private final Source source;
     private final ActiveCatalog catalog;
 
-    LibraryService(LibraryRepository repository, TransactionTemplate transactions, ActiveCatalog catalog) {
+    LibraryService(LibraryRepository repository, MediaSnapshots snapshots,
+                   TransactionTemplate transactions, ActiveCatalog catalog) {
         this.repository = repository;
+        this.snapshots = snapshots;
         this.transactions = transactions;
         this.source = catalog.source();
         this.catalog = catalog;
@@ -50,11 +54,8 @@ class LibraryService {
     }
 
     private SaveResult insert(MediaKey key, Catalog.Details details) {
-        String type = key.mediaType().name();
-        repository.insertMedia(source.name(), type, key.externalId(), details.title(), details.originalTitle(),
-                details.releaseYear(), details.posterUrl(), details.overview(),
-                details.genres().toArray(String[]::new), details.runtimeMinutes());
-        int inserted = repository.insertItem(source.name(), type, key.externalId());
+        snapshots.store(key, details);
+        int inserted = repository.insertItem(source.name(), key.mediaType().name(), key.externalId());
         // A separate READ COMMITTED statement can see the winner of a concurrent insert.
         return new SaveResult(find(key).orElseThrow(), inserted == 1);
     }

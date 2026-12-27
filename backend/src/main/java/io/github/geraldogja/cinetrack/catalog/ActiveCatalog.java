@@ -27,11 +27,14 @@ public class ActiveCatalog {
     private final Mode mode;
     private final Optional<Catalog> provider;
     private final LibraryMembership membership;
+    private final MediaSnapshots snapshots;
 
-    ActiveCatalog(@Value("${cinetrack.mode:demo}") Mode mode, Optional<Catalog> provider, LibraryMembership membership) {
+    ActiveCatalog(@Value("${cinetrack.mode:demo}") Mode mode, Optional<Catalog> provider,
+                  LibraryMembership membership, MediaSnapshots snapshots) {
         this.mode = mode;
         this.provider = provider;
         this.membership = membership;
+        this.snapshots = snapshots;
     }
 
     Mode mode() {
@@ -58,8 +61,12 @@ public class ActiveCatalog {
     }
 
     Hit details(MediaKey key) {
-        var media = MediaView.of(key, lookup(key));
-        return withMembership(List.of(media)).getFirst();
+        var details = lookup(key);
+        var hit = withMembership(List.of(MediaView.of(key, details))).getFirst();
+        if (mode == Mode.REAL && hit.libraryItemId() != null) {
+            snapshots.store(key, details);
+        }
+        return hit;
     }
 
     SearchPage search(String query, int page) {
