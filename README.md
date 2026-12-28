@@ -125,6 +125,26 @@ Use `docker compose down` before changing the mode, then run `docker compose up 
 
 The database image generates a random bootstrap password and creates a separate application password on first initialization. Spring reads the application password from a read-only volume. Keep the two volumes together when moving or restoring a local instance. For local administration, use `docker compose exec db psql -U postgres -d cinetrack_demo` inside the database container. Use `cinetrack_real` in real mode.
 
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs **Backend** and **Frontend** independently on pushes to `developer` and pull requests from this repository's `developer` to `main`. Open the run in GitHub Actions or the pull request's **Checks** tab to inspect each job.
+
+To reproduce the checks, start each block at the repository root. You need JDK 25 and Node.js 26.15.1 with the bundled npm. Neither job needs Docker, a database, a running API or external API keys.
+
+```sh
+cd backend
+./gradlew --no-daemon clean build
+```
+
+In PowerShell, use `.\gradlew.bat --no-daemon clean build`. This runs the fast tests. The [PostgreSQL integration suite](#run-the-backend-tests) is separate.
+
+```sh
+cd frontend
+npm ci --ignore-scripts --no-fund --no-audit
+npm test
+npm run build
+```
+
 ## Run the standalone health check
 
 Install an up-to-date JDK 25. If Gradle cannot find it, set `JAVA_HOME` to its installation directory. The Gradle Wrapper downloads the pinned Gradle distribution and resolves dependencies on the first run. No database, Docker service, or API credentials are required.
