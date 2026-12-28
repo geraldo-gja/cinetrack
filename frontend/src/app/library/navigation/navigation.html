@@ -1,0 +1,40 @@
+<header>
+  <div class="frame bar">
+    <a class="brand" href="#library" aria-label="CineTrack home">
+      <img src="cinetrack.svg" width="38" height="38" alt="" />Cine<span>Track</span>
+    </a>
+    <nav aria-label="Library">
+      @for (view of views; track view.fragment) {
+        <a [href]="'#' + view.fragment" [attr.aria-current]="current() === view ? 'page' : null">
+          <svg aria-hidden="true"><use [attr.href]="'icons.svg#' + view.icon" /></svg>
+          <span>{{ view.label }}</span>
+        </a>
+      }
+    </nav>
+    <div class="utilities">
+      @if (demo()) {
+        <span class="demo">Demo · Sample data</span>
+      }
+      <button
+        aria-label="About CineTrack"
+        title="About CineTrack"
+        aria-haspopup="dialog"
+        (click)="credits.showModal()"
+      >
+        <svg aria-hidden="true"><use href="icons.svg#info" /></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<dialog #credits aria-labelledby="about-title">
+  <h2 id="about-title">About CineTrack</h2>
+  <p>A personal library for movies and series.</p>
+  <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank">
+    <img src="tmdb.svg" width="112" alt="TMDB" />
+  </a>
+  <p>
+    This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved
+    by TMDB.
+  </p>
+  <form method="dialog"><button class="action">Close</button></form>
+</dialog>

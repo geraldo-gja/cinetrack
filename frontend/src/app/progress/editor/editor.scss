@@ -1,0 +1,68 @@
+dialog {
+  width: min(94%, 440px);
+  padding: clamp(18px, 5vw, 30px);
+}
+.round {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+h2 {
+  margin-right: 36px;
+}
+p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+#progress-title {
+  color: #ff8198;
+  font-weight: 750;
+  font-size: 1.05rem;
+}
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  margin: 22px 0 0;
+  padding: 0;
+  min-width: 0;
+  gap: 14px;
+}
+legend {
+  padding: 0;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+label {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-block: 6px;
+  background: var(--background);
+  color: white;
+  padding-inline: 10px;
+  font: inherit;
+  font-size: 1.1rem;
+  border: 1px solid #ffffff44;
+  border-radius: 9px;
+}
+[role='alert'] {
+  color: #ff91a4;
+}
+form div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+.cancel {
+  padding: 10px;
+}
+.action {
+  padding-inline: 14px;
+}

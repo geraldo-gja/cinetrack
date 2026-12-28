@@ -1,0 +1,33 @@
+@let status = state();
+@let media = hit().media;
+<button
+  [attr.aria-disabled]="status === 'saving' || status === 'saved'"
+  (click)="library.save(hit())"
+>
+  <svg aria-hidden="true">
+    <use [attr.href]="status === 'saved' ? 'icons.svg#check' : 'icons.svg#bookmark'" />
+  </svg>
+  <span aria-live="polite">
+    @switch (status) {
+      @case ('saved') {
+        In library
+      }
+      @case ('saving') {
+        Saving…
+      }
+      @case ('error') {
+        Retry save
+      }
+      @default {
+        Save to Watchlist
+      }
+    }
+  </span>
+  <span class="sr-only"
+    >{{ media.title }} · {{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }}
+    {{ media.releaseYear }}</span
+  >
+</button>
+@if (status === 'error') {
+  <small role="alert">Couldn’t save this title.</small>
+}

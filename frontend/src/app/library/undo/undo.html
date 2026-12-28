@@ -1,0 +1,11 @@
+@if (api.lastMove(); as move) {
+  <div class="frame">
+    <span role="status">
+      <strong>{{ move.title }}</strong> moved to {{ statusView(move.to).label }}.
+      @if (failed()) {
+        Couldn’t undo. Please try again.
+      }
+    </span>
+    <button (click)="undo()" [attr.aria-disabled]="api.busy()">Undo</button>
+  </div>
+}

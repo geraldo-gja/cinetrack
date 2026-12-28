@@ -1,0 +1,118 @@
+<dialog
+  #dialog
+  class="preview"
+  aria-labelledby="preview-title"
+  (close)="!dialog.open && item.set(null)"
+  (cancel)="api.busy() ? $event.preventDefault() : true"
+>
+  <button class="round" aria-label="Close preview" [disabled]="api.busy()" (click)="close()">
+    <svg aria-hidden="true"><use href="icons.svg#close" /></svg>
+  </button>
+  @if (item(); as entry) {
+    @let media = entry.media;
+    <app-poster [media]="media" />
+    <div>
+      @let status = statusView(entry.status);
+      <span class="status">
+        <svg aria-hidden="true"><use [attr.href]="'icons.svg#' + status.icon" /></svg>
+        {{ status.label }}
+      </span>
+      <h2 id="preview-title">{{ media.title }}</h2>
+      <div class="meta">
+        {{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }}
+        @if (media.releaseYear) {
+          · {{ media.releaseYear }}
+        }
+      </div>
+      @if (entry.progress; as progress) {
+        <strong>Last watched · S{{ progress.season }} E{{ progress.episode }}</strong>
+      }
+      @if (media.overview) {
+        <p>{{ media.overview }}</p>
+      }
+      <div class="controls">
+        @if (media.mediaType === 'SERIES') {
+          <button
+            class="action"
+            aria-haspopup="dialog"
+            [disabled]="api.busy()"
+            (click)="edit(entry)"
+          >
+            <svg aria-hidden="true"><use href="icons.svg#edit" /></svg>
+            Edit Progress
+          </button>
+          @if (entry.progress && entry.status !== 'IN_PROGRESS') {
+            <button
+              [disabled]="api.busy()"
+              (click)="apply('status', api.changeStatus(entry, 'IN_PROGRESS'))"
+            >
+              <svg aria-hidden="true"><use href="icons.svg#play" /></svg>
+              Continue Watching
+            </button>
+          }
+        }
+        @if (entry.status !== 'WATCHED') {
+          <button
+            [class.action]="media.mediaType === 'MOVIE'"
+            [disabled]="api.busy()"
+            (click)="apply('status', api.changeStatus(entry, 'WATCHED'))"
+          >
+            <svg aria-hidden="true"><use href="icons.svg#check" /></svg>
+            Mark as watched
+          </button>
+        }
+        @if (entry.status !== 'WATCHLIST') {
+          <button
+            [class.action]="media.mediaType === 'MOVIE'"
+            [disabled]="api.busy()"
+            (click)="apply('status', api.changeStatus(entry, 'WATCHLIST'))"
+          >
+            <svg aria-hidden="true"><use href="icons.svg#bookmark" /></svg>
+            Move to Watchlist
+          </button>
+        }
+        <button
+          class="remove"
+          [disabled]="api.busy()"
+          aria-haspopup="dialog"
+          (click)="confirmRemoval()"
+        >
+          Remove from library
+        </button>
+      </div>
+      @if (failed() === 'status') {
+        <p role="alert">Couldn’t move this title. Please try again.</p>
+      }
+    </div>
+  }
+</dialog>
+<app-progress-editor
+  [busy]="api.busy()"
+  [failed]="failed() === 'progress'"
+  (submitted)="apply('progress', api.record($event.item, $event.progress))"
+/>
+<dialog
+  #removal
+  aria-labelledby="remove-heading"
+  aria-describedby="remove-description"
+  (cancel)="api.busy() ? $event.preventDefault() : true"
+>
+  <h2 id="remove-heading">Remove from library?</h2>
+  @if (item(); as entry) {
+    <p id="remove-description">
+      Remove <b>{{ entry.media.title }}</b> from your library?
+      @if (entry.progress) {
+        This also deletes your saved episode.
+      }
+    </p>
+    @if (failed() === 'remove') {
+      <p role="alert">Couldn’t remove this title. Please try again.</p>
+    }
+    <div class="confirm">
+      <button [disabled]="api.busy()" (click)="removal.close()" autofocus>Cancel</button>
+      <button class="action" [disabled]="api.busy()" (click)="apply('remove', api.remove(entry))">
+        Remove
+      </button>
+    </div>
+  }
+</dialog>

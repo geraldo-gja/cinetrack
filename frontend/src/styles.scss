@@ -4,6 +4,11 @@
   color-scheme: dark;
   --accent: #ff3154;
   --background: #0c0c10;
+  --panel: #19191f;
+  --border: #ffffff20;
+  --muted: #bbb9c4;
+  --radius: 12px;
+  --gutter: clamp(18px, 5vw, 88px);
   font-family: 'Manrope Variable', sans-serif;
   background: var(--background);
   color: #faf9fa;
@@ -13,27 +18,37 @@
 }
 body,
 h1,
-h2,
-h3 {
+h2 {
   margin: 0;
 }
-button {
+.frame {
+  width: min(100% - var(--gutter) * 2, 1460px);
+  margin-inline: auto;
+}
+button,
+a {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
   border: 0;
   padding: 0;
   background: none;
 }
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   cursor: default;
   opacity: 0.4;
 }
 :focus-visible {
-  outline: 3px solid #ff7090;
+  outline: 3px solid #ff8097;
   outline-offset: 3px;
 }
 svg {
+  flex: none;
   width: 21px;
   height: 21px;
   fill: none;
@@ -43,10 +58,76 @@ svg {
   stroke-linejoin: round;
 }
 h2 {
-  font-size: clamp(1.25rem, 2vw, 1.65rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  letter-spacing: -0.035em;
 }
 p {
   line-height: 1.6;
-  color: #c4c1cb;
+  color: #ccc9d1;
+}
+.meta {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 500;
+  word-spacing: 0.18em;
+}
+.round {
+  background: #1d1c22;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.round:enabled:not([aria-disabled='true']):hover {
+  background: #383740;
+}
+.action {
+  display: inline-block;
+  border-radius: 9px;
+  background: #bd1037;
+  padding: 0.7rem 1.4rem;
+  font-weight: 700;
+}
+.action:hover {
+  background: #d7103e;
+}
+dialog {
+  background: var(--panel);
+  color: inherit;
+  width: min(90%, 420px);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #030306c9;
+  backdrop-filter: blur(6px);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+html:has(app-undo button) {
+  scroll-padding-top: 6rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 940px) {
+  :root {
+    --nav-height: calc(72px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--nav-height) + 10px);
+  }
+  body {
+    padding-bottom: var(--nav-height);
+  }
 }

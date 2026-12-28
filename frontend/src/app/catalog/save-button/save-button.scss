@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 750;
+  border-radius: 9px;
+  background: #bd1037;
+}
+button:hover {
+  background: #d7103e;
+}
+button[aria-disabled='true'] {
+  background: #ffffff0a;
+  color: #dddbe2;
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+svg {
+  width: 18px;
+  height: 18px;
+}
+small {
+  display: block;
+  color: #ff91a4;
+  margin-top: 6px;
+}
+@media (max-width: 420px) {
+  button {
+    padding-inline: 9px;
+    font-size: 0.8rem;
+  }
+}

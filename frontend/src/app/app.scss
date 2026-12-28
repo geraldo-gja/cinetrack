@@ -1,84 +1,33 @@
-.frame {
-  width: min(89%, 1460px);
-  margin-inline: auto;
-}
-header {
-  background: #0d0c10;
-  border-bottom: 1px solid #ffffff0f;
-}
-.bar,
-.brand,
-.demo,
-.counts {
-  display: flex;
-  align-items: center;
-}
-.bar {
-  height: 78px;
-  gap: 20px;
-}
-.brand {
-  margin-right: auto;
-  font-size: 1.65rem;
-  letter-spacing: -0.055em;
-  font-weight: 850;
-}
-.brand img {
-  margin-right: 7px;
-}
-.brand span {
-  color: var(--accent);
-}
-.demo {
-  font-size: 0.79rem;
-  font-weight: 600;
-  color: #e8dee3;
-  background: #21161c;
-  border: 1px solid #47212e;
-  padding: 7px 13px;
-  border-radius: 30px;
-  gap: 9px;
-}
-.demo::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.about {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 40px;
-  color: #ccc8d0;
-  border-radius: 12px;
-}
-.about svg {
-  width: 25px;
-  height: 25px;
-}
-.about:hover {
-  color: white;
+:host {
+  display: block;
 }
 .hero {
   background:
-    linear-gradient(0deg, var(--background), transparent 49%),
-    linear-gradient(90deg, var(--background) 0%, #0c0c10cc 20%, #0c0c1010 67%),
+    linear-gradient(0deg, var(--background), transparent 44%),
+    linear-gradient(90deg, var(--background) 0%, #0c0c10e0 18%, #0c0c100a 67%),
     url('/cinema.webp') center 53% / cover no-repeat;
   display: grid;
   align-items: center;
-  min-height: clamp(255px, 23vw, 400px);
-  padding-block: 35px 52px;
+  min-height: clamp(320px, 26vw, 470px);
+  padding-block: 36px 52px;
+}
+.compact {
+  min-height: clamp(225px, 18vw, 330px);
 }
 h1 {
-  font-size: clamp(3.1rem, 5.7vw, 6rem);
+  font-size: clamp(3.2rem, 5.4vw, 5.9rem);
   font-weight: 800;
-  line-height: 1.14;
+  line-height: 1.12;
   letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+.compact h1 {
+  font-size: clamp(2.6rem, 4.5vw, 4.8rem);
 }
 .counts {
-  margin-top: 21px;
+  display: flex;
+  align-items: center;
+  margin-top: 18px;
   gap: 10px;
   font-size: 1rem;
   font-weight: 600;
@@ -92,64 +41,202 @@ h1 {
   width: 1px;
   height: 18px;
   background: #ffffff47;
-  margin: 0 10px;
-}
-.action {
-  border-radius: 9px;
-  background: #be0e36;
-  padding: 0.65rem 1.4rem;
-  font-weight: 700;
-}
-.action:hover {
-  background: #d7103e;
-}
-dialog {
-  background: #19181e;
-  width: min(90%, 420px);
-  padding: 30px;
-  border: solid 1px #ffffff25;
-  border-radius: 18px;
-}
-dialog::backdrop {
-  background: #000a;
-}
-dialog img {
-  margin-top: 10px;
+  margin: 0 9px;
 }
 form {
-  text-align: right;
+  display: flex;
+  align-items: center;
+  width: min(100%, 560px);
+  margin-top: 24px;
+  gap: 12px;
+  padding: 5px 5px 5px 17px;
+  background: #19181ef5;
+  border: 1px solid #ffffff38;
+  border-radius: 14px;
+  color: var(--muted);
 }
-@media (max-width: 620px) {
-  .bar {
-    height: 65px;
-    gap: 8px;
+.primary-search {
+  border-color: #ff315499;
+  box-shadow: 0 0 28px #ff315420;
+}
+form:focus-within {
+  border-color: #ff8097;
+  box-shadow: 0 0 0 3px #ff31542b;
+}
+input {
+  font: inherit;
+  min-width: 0;
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  color: white;
+  border: none;
+  outline: none;
+}
+input::placeholder {
+  color: var(--muted);
+}
+form .action {
+  color: white;
+}
+.featured {
+  display: flex;
+  width: fit-content;
+  max-width: min(100%, 560px);
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  background: #201e24bc;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  padding: 8px;
+  backdrop-filter: blur(14px);
+}
+.summary,
+.edit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+}
+.summary {
+  text-align: left;
+  min-width: 0;
+}
+.summary:hover strong {
+  text-decoration: underline;
+}
+.edit {
+  flex: none;
+  color: #ffd9e0;
+  font-size: 0.85rem;
+  font-weight: 750;
+  background: #581b29;
+  border: 1px solid #ff315455;
+  gap: 7px;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+.edit svg {
+  width: 17px;
+}
+.edit:hover {
+  background: #32252c;
+  border-color: #ff315480;
+}
+.featured app-poster {
+  flex: none;
+  width: 45px;
+  border-radius: 7px;
+  aspect-ratio: 4 / 5;
+  --fallback-title: none;
+}
+.checkpoint {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  grid-template-columns: minmax(0, auto) auto;
+  gap: 3px 12px;
+  margin-right: 6px;
+}
+.checkpoint small {
+  grid-column: 1 / -1;
+  color: #ff637e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.checkpoint strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.05rem;
+}
+.position {
+  border-left: 1px solid #ffffff40;
+  padding-left: 12px;
+  font-size: 0.91rem;
+  color: #dedbe2;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.content {
+  padding-bottom: 48px;
+}
+.empty {
+  text-align: center;
+  padding: 30px 0;
+}
+.empty svg {
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+}
+.empty h2 {
+  margin: 16px auto;
+}
+@media (max-width: 680px) {
+  form {
+    padding-left: 12px;
+    gap: 6px;
   }
-  .brand {
-    font-size: 1.25rem;
+  form svg {
+    display: none;
   }
-  .brand img {
-    width: 28px;
-    margin-right: 4px;
+  input::placeholder {
+    font-size: 0.83rem;
   }
-  .demo {
-    padding: 6px 8px;
-    font-size: 0.66rem;
-    gap: 5px;
+  form .action {
+    padding-inline: 12px;
+    font-size: 0.875rem;
   }
   .hero {
-    min-height: 215px;
+    min-height: 278px;
     background-position: 70% center;
+    padding-block: 40px;
+    background-image:
+      linear-gradient(0deg, var(--background), transparent 55%),
+      linear-gradient(90deg, #0c0c10f0, #0c0c1077 56%, #0c0c1010), url('/cinema.webp');
+  }
+  .compact {
+    min-height: 200px;
+  }
+  .compact h1 {
+    font-size: clamp(2.1rem, 8.5vw, 2.8rem);
+    max-width: 70%;
   }
   .counts {
-    font-size: 0.88rem;
-    margin-top: 16px;
+    font-size: 0.9rem;
+    margin-top: 14px;
   }
-}
-@media (max-width: 360px) {
-  .bar {
-    gap: 2px;
+  .featured {
+    margin-top: 18px;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
   }
-  .demo::before {
-    display: none;
+  .summary {
+    flex: 1 1 214px;
+  }
+  .edit {
+    flex: 1 0 auto;
+  }
+  .checkpoint {
+    gap: 3px 8px;
+    margin-right: 0;
+  }
+  .checkpoint strong {
+    font-size: 0.96rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .position {
+    padding-left: 8px;
+    font-size: 0.83rem;
   }
 }

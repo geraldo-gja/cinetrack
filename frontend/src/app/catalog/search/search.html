@@ -1,0 +1,92 @@
+@let request = query();
+<h2 #heading tabindex="-1">Results for “{{ request.q }}”</h2>
+@if (page.isLoading()) {
+  <p role="status">Searching…</p>
+} @else if (page.error(); as error) {
+  <p role="alert">{{ catalogError(error) }}</p>
+  <button class="action" (click)="retry()">Try again</button>
+} @else if (page.hasValue()) {
+  @let result = page.value();
+  <ul>
+    @for (hit of result.results; track mediaKey(hit.media)) {
+      @let media = hit.media;
+      <li>
+        <app-poster [media]="media" />
+        <div>
+          <span class="meta">
+            {{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }} ·
+            {{ media.releaseYear ?? 'Year unknown' }}
+          </span>
+          <button class="title" aria-haspopup="dialog" (click)="open(hit)">
+            <span>{{ media.title }}</span>
+            <span class="sr-only"
+              >{{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }}
+              {{ media.releaseYear }} details</span
+            >
+            <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
+          </button>
+          <app-save-button [hit]="hit" />
+        </div>
+      </li>
+    } @empty {
+      <li role="status">
+        {{
+          result.hasNext || request.page > 1
+            ? 'No movies or series on this page.'
+            : 'No results. Try a different title.'
+        }}
+      </li>
+    }
+  </ul>
+  @if (result.hasNext || request.page > 1) {
+    <nav aria-label="Search pages">
+      @if (request.page > 1) {
+        <a
+          class="round previous"
+          aria-label="Previous page"
+          [href]="searchLink(request.q, request.page - 1)"
+        >
+          <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
+        </a>
+      }
+      Page {{ request.page }}
+      @if (result.hasNext) {
+        <a class="round" aria-label="Next page" [href]="searchLink(request.q, request.page + 1)">
+          <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
+        </a>
+      }
+    </nav>
+  }
+}
+<dialog #dialog aria-labelledby="detail-title" (close)="!dialog.open && selected.set(undefined)">
+  <button class="round" aria-label="Close details" (click)="close()">
+    <svg aria-hidden="true"><use href="icons.svg#close" /></svg>
+  </button>
+  @if (selected(); as hit) {
+    @let entry = details.hasValue() ? details.value() : hit;
+    @let media = entry.media;
+    <app-poster [media]="media" />
+    <div>
+      <span class="meta">
+        {{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }} ·
+        {{ media.releaseYear ?? 'Year unknown' }}
+        @if (media.runtimeMinutes) {
+          · {{ media.runtimeMinutes }} min{{ media.mediaType === 'SERIES' ? ' per episode' : '' }}
+        }
+      </span>
+      <h2 id="detail-title">{{ media.title }}</h2>
+      @if (details.isLoading()) {
+        <p role="status">Loading details…</p>
+      } @else if (details.error(); as error) {
+        <p role="alert">{{ catalogError(error) }}</p>
+        <button class="action" (click)="details.reload()">Try again</button>
+      } @else {
+        @if (media.genres.length) {
+          <strong>{{ media.genres.join(' · ') }}</strong>
+        }
+        <p>{{ media.overview || 'No synopsis available.' }}</p>
+        <app-save-button [hit]="entry" />
+      }
+    </div>
+  }
+</dialog>

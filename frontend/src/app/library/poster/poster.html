@@ -1,0 +1,8 @@
+@if (src(); as url) {
+  <img class="artwork" [src]="url" alt="" (error)="src.set(null)" />
+} @else {
+  <span class="fallback">
+    <img src="cinetrack.svg" alt="" width="26" height="26" />
+    <strong>{{ media().title }}</strong>
+  </span>
+}

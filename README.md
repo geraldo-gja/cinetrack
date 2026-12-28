@@ -1,10 +1,10 @@
 # CineTrack
 
-CineTrack is a personal movie and TV tracker. The first release will let you search for titles, manage a watchlist, and resume a series from the last episode you watched.
+CineTrack is a personal movie and TV tracker. Search for movies and series, check their details and save titles to your Watchlist.
 
 ## Project status
 
-The Angular home page shows your saved movies, series and episode progress. It is read-only for now. Use the Spring Boot API to search and edit the demo library or a separate personal library backed by TMDB. Flyway creates the PostgreSQL schema. Spring Data JPA and Hibernate validate it and persist changes.
+The Angular client lets you manage your library and record the last episode you watched. Choose **Save to Watchlist** from search results or title details. Open a saved title to move it between lists, edit series progress or remove it. The demo library is separate from the personal library backed by TMDB. The Spring Boot API stores changes in PostgreSQL using Spring Data JPA and Hibernate. Flyway creates the schema.
 
 See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. Eight are available in both configured modes.
 
@@ -18,7 +18,9 @@ docker compose ps
 curl -i http://127.0.0.1:8080/actuator/health
 ```
 
-Open [My library](http://127.0.0.1:4200). A fresh demo shows four movies and three series. Titles appear in place of missing artwork. Reload the page after editing the library through the API.
+Open [My library](http://127.0.0.1:4200). A fresh demo shows four movies and three series. Search for **Eshref Tek**, open its details and save it. The result changes to **In library** and the series appears in **Watchlist**. Titles appear in place of missing artwork. Reload the page after editing the library directly through the API.
+
+Open **Eshref Tek** in **Watchlist** and choose **Edit Progress**. Save season 1, episode 5, then correct it to episode 3. Reload **My library** to see the last watched episode. Select the title, choose **Mark as watched** and use **Undo** to return it to **Continue Watching** with the same episode.
 
 All three services should be healthy. The API returns HTTP 200 with `{"status":"UP"}` and includes database health in the overall status. On Windows, use `curl.exe` or send a GET request to the same URL in Postman. The web client and API listen on loopback. PostgreSQL stays inside the Compose network.
 
@@ -124,6 +126,26 @@ Copy `.env.example` to an untracked `.env` only if you need to change defaults.
 Use `docker compose down` before changing the mode, then run `docker compose up --build --wait` again. Returning to the previous mode restores its library. Keep the default project names (`cinetrack-demo` and `cinetrack-real`) or use a distinct project name per mode. Never use `down --volumes` to switch modes. It removes stored data and credentials.
 
 The database image generates a random bootstrap password and creates a separate application password on first initialization. Spring reads the application password from a read-only volume. Keep the two volumes together when moving or restoring a local instance. For local administration, use `docker compose exec db psql -U postgres -d cinetrack_demo` inside the database container. Use `cinetrack_real` in real mode.
+
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs **Backend** and **Frontend** independently on pushes to `developer` and pull requests from this repository's `developer` to `main`. Open the run in GitHub Actions or the pull request's **Checks** tab to inspect each job.
+
+To reproduce the checks, start each block at the repository root. You need JDK 25 and Node.js 26.15.1 with the bundled npm. Neither job needs Docker, a database, a running API or external API keys.
+
+```sh
+cd backend
+./gradlew --no-daemon clean build
+```
+
+In PowerShell, use `.\gradlew.bat --no-daemon clean build`. This runs the fast tests. The [PostgreSQL integration suite](#run-the-backend-tests) is separate.
+
+```sh
+cd frontend
+npm ci --ignore-scripts --no-fund --no-audit
+npm test
+npm run build
+```
 
 ## Run the standalone health check
 
