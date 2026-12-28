@@ -4,7 +4,7 @@ CineTrack is a personal movie and TV tracker. The first release will let you sea
 
 ## Project status
 
-Docker Compose starts the Spring Boot API and PostgreSQL with an editable demo library or a separate personal library backed by TMDB search. Flyway creates the schema. Spring Data JPA and Hibernate validate it and persist the library and episode progress. Suggestions and the Angular client are still in development.
+The Angular home page shows your saved movies, series and episode progress. It is read-only for now. Use the Spring Boot API to search and edit the demo library or a separate personal library backed by TMDB. Flyway creates the PostgreSQL schema. Spring Data JPA and Hibernate validate it and persist changes.
 
 See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. Eight are available in both configured modes.
 
@@ -18,7 +18,11 @@ docker compose ps
 curl -i http://127.0.0.1:8080/actuator/health
 ```
 
-Both services should be healthy. The API returns HTTP 200 with `{"status":"UP"}` and includes database health in the overall status. On Windows, use `curl.exe` or send a GET request to the same URL in Postman. Only the API is published, on loopback. PostgreSQL is reachable inside the Compose project.
+Open [My library](http://127.0.0.1:4200). A fresh demo shows four movies and three series. Titles appear in place of missing artwork. Reload the page after editing the library through the API.
+
+All three services should be healthy. The API returns HTTP 200 with `{"status":"UP"}` and includes database health in the overall status. On Windows, use `curl.exe` or send a GET request to the same URL in Postman. The web client and API listen on loopback. PostgreSQL stays inside the Compose network.
+
+For backend work or [local Angular development and tests](frontend/README.md), start just the API and database with `docker compose up --build --wait api`.
 
 ### Demo · Sample data
 
@@ -104,7 +108,7 @@ docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT usename, a
 
 Expect V1 through V4 once each, plus a PostgreSQL JDBC connection. Real mode runs V1 and V3 only. [V2](backend/src/main/resources/db/demo/V2__seed_demo_catalog.sql) seeds demo items. [V3](backend/src/main/resources/db/migration/V3__track_tmdb_cache_age.sql) tracks real metadata age. [V4](backend/src/main/resources/db/demo/V4__replace_demo_titles.sql) replaces the original demo titles without resetting library entries, progress or removals. The old sixth movie slot becomes the fifth series. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
 
-Run `pwsh -File ./infra/verify-compose.ps1` with PowerShell 7.3 or later to verify persistence. In an isolated project, the script searches for a series, saves it and corrects episode 5 to episode 3 over HTTP. It recreates both containers, checks the migration history and highlight, and repeats the save. It then empties the library and recreates both containers again to verify that the examples stay deleted. It removes its own test volumes on exit.
+Run `pwsh -File ./infra/verify-compose.ps1` with PowerShell 7.3 or later to verify persistence. In an isolated project, the script checks the Angular entry point, searches for a series through the web proxy, saves it and corrects episode 5 to episode 3. It recreates the containers, checks the migration history and highlight, and repeats the save. It then empties the library and recreates the containers again to verify that the examples stay deleted. It removes its own test volumes on exit.
 
 ### Configuration and shutdown
 
@@ -113,6 +117,8 @@ Copy `.env.example` to an untracked `.env` only if you need to change defaults.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `API_PORT` | `8080` | Host port on 127.0.0.1. Change it if another application uses 8080. |
+| `WEB_PORT` | `4200` | Host port for the Angular client on 127.0.0.1. |
+| `API_ORIGIN` | `http://api:8080` | API origin reachable from the web container, without a path or trailing slash. Changing the host port does not affect this address. |
 | `CINETRACK_MODE` | `demo` | Select `demo` or `real`. Each uses its own database, data volume and credential volume. Only demo starts with sample data. |
 
 Use `docker compose down` before changing the mode, then run `docker compose up --build --wait` again. Returning to the previous mode restores its library. Keep the default project names (`cinetrack-demo` and `cinetrack-real`) or use a distinct project name per mode. Never use `down --volumes` to switch modes. It removes stored data and credentials.
