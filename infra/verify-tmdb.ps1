@@ -29,10 +29,10 @@ try {
     }
 
     try {
-        Invoke-LiveCompose build
+        Invoke-LiveCompose build db api
         try {
             $env:TMDB_READ_ACCESS_TOKEN = ConvertFrom-SecureString $Token -AsPlainText
-            Invoke-LiveCompose up --no-build --wait --wait-timeout 120
+            Invoke-LiveCompose up --no-build --wait --wait-timeout 120 api
         } finally {
             $env:TMDB_READ_ACCESS_TOKEN = $null
         }

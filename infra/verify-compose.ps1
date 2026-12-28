@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $project = 'ct-test-' + [guid]::NewGuid().ToString('N')
 $previousPort = $env:API_PORT
+$previousWebPort = $env:WEB_PORT
+$previousOrigin = $env:API_ORIGIN
 $previousMode = $env:CINETRACK_MODE
 
 function Invoke-TestCompose {
@@ -14,14 +16,14 @@ function Invoke-TestQuery([string] $Sql) {
     Invoke-TestCompose exec -T db psql -X -v ON_ERROR_STOP=1 -Atq -U cinetrack -d cinetrack_demo -c $Sql
 }
 
-function Get-TestApiUrl {
-    $address = Invoke-TestCompose port api 8080
+function Get-TestUrl([string] $Service) {
+    $address = Invoke-TestCompose port $Service 8080
     if ($address -notmatch '^127\.0\.0\.1:[1-9][0-9]*$') { throw "Unexpected binding: $address" }
     return "http://$address"
 }
 
 function Assert-ApiReady {
-    $health = Invoke-RestMethod "$(Get-TestApiUrl)/actuator/health" -TimeoutSec 10
+    $health = Invoke-RestMethod "$(Get-TestUrl api)/actuator/health" -TimeoutSec 10
     if ($health.status -ne 'UP') { throw 'API health check failed' }
     $connected = Invoke-TestQuery @'
 SELECT EXISTS (
@@ -36,6 +38,8 @@ SELECT EXISTS (
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     $env:API_PORT = '0'
+    $env:WEB_PORT = '0'
+    $env:API_ORIGIN = 'http://api:8080'
     $env:CINETRACK_MODE = 'demo'
     $config = Invoke-TestCompose config --format json | ConvertFrom-Json
     if ($config.volumes.data.name -ne "${project}_demo_data" -or
@@ -52,7 +56,12 @@ try {
             $before[2] -notmatch '^3\|' -or $before[3] -notmatch '^4\|') {
             throw 'Expected migrations V1 through V4 in demo mode'
         }
-        $api = "$(Get-TestApiUrl)/api/v1"
+        $web = Get-TestUrl web
+        $page = Invoke-WebRequest "$web/" -TimeoutSec 10
+        if ($page.Content -notmatch '<html lang="en"' -or $page.Content -notmatch '<app-root') {
+            throw 'Expected the Angular entry point in English'
+        }
+        $api = "$web/api/v1"
         $library = "$api/library"
         $mode = Invoke-RestMethod "$api/config" -TimeoutSec 10
         $initial = Invoke-RestMethod $library -TimeoutSec 10
@@ -75,7 +84,7 @@ try {
             $local = Join-Path '.cinetrack-cache/demo/posters' $file
             if (Test-Path -LiteralPath $local) {
                 if ($details.media.posterUrl -ne "/demo/posters/$file") { throw "Missing local URL for $file" }
-                $image = Invoke-WebRequest "$(Get-TestApiUrl)/demo/posters/$file" -TimeoutSec 10
+                $image = Invoke-WebRequest "$web/demo/posters/$file" -TimeoutSec 10
                 $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([byte[]]$image.Content))
                 if ($image.Headers['Content-Type'] -notcontains 'image/jpeg' -or
                     $hash -ne (Get-FileHash -LiteralPath $local).Hash) { throw "Wrong poster for $file" }
@@ -104,7 +113,7 @@ try {
         if (Compare-Object $before $after) { throw 'Migration history changed' }
         $row = Invoke-TestQuery "SELECT id, status, season, episode FROM library_items WHERE id = '$id'"
         if ($row -ne "$id|IN_PROGRESS|1|3") { throw 'Saved progress did not survive recreation' }
-        $library = "$(Get-TestApiUrl)/api/v1/library"
+        $library = "$(Get-TestUrl web)/api/v1/library"
         $view = Invoke-RestMethod -Uri $library -TimeoutSec 10
         $saved = Invoke-RestMethod -Uri $library -Method Post -ContentType 'application/json' -TimeoutSec 10 `
             -Body $key -StatusCodeVariable status
@@ -116,17 +125,19 @@ try {
             Invoke-RestMethod -Uri "$library/$($entry.id)" -Method Delete -TimeoutSec 10 | Out-Null
         }
         Invoke-TestCompose up --force-recreate --no-build --wait --wait-timeout 120
-        $empty = Invoke-RestMethod "$(Get-TestApiUrl)/api/v1/library" -TimeoutSec 10
+        $empty = Invoke-RestMethod "$(Get-TestUrl web)/api/v1/library" -TimeoutSec 10
         if ($null -eq $empty.items -or $empty.items.Count -ne 0 -or $empty.featuredItemId) {
             throw 'The demo library was repopulated after deletion'
         }
         if (Compare-Object $before @(Invoke-TestQuery $history)) { throw 'Demo migration history changed' }
         Write-Output 'Verified demo search, save, correction, persistent progress and empty library after restart.'
     } finally {
-        Invoke-TestCompose down --volumes
+        Invoke-TestCompose down --volumes --rmi local
     }
 } finally {
     $env:API_PORT = $previousPort
+    $env:WEB_PORT = $previousWebPort
+    $env:API_ORIGIN = $previousOrigin
     $env:CINETRACK_MODE = $previousMode
     Pop-Location
 }
