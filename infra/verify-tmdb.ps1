@@ -55,8 +55,8 @@ try {
             $detail.media.runtimeMinutes -le 0 -or !$detail.media.genres) {
             throw 'Expected a movie poster reference, duration and genres'
         }
-        $matches = Get-LiveApi 'catalog/search?q=Fargo'
-        $types = ($matches.results.media | Where-Object title -eq 'Fargo').mediaType
+        $fargoSearch = Get-LiveApi 'catalog/search?q=Fargo'
+        $types = ($fargoSearch.results.media | Where-Object title -eq 'Fargo').mediaType
         if ($types -notcontains 'MOVIE' -or $types -notcontains 'SERIES') { throw 'Expected both Fargo titles' }
         $series = Get-LiveApi 'catalog/TMDB/SERIES/60622'
         if ($series.media.title -ne 'Fargo' -or $series.media.mediaType -ne 'SERIES') {
