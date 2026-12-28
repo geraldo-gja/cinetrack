@@ -1,6 +1,8 @@
 # CineTrack web client
 
-The English home page reads the active mode and saved titles from the [CineTrack API](../docs/contracts/openapi.yaml). It shows the latest additions and series progress. Library edits currently go through the API.
+**My library** shows recent additions and highlights the last episode saved for the series selected by the [CineTrack API](../docs/contracts/openapi.yaml). Select a poster or the highlight to preview the saved title. Search and library edits still go through the API.
+
+Use **Watchlist**, **Continue Watching** and **Watched** to browse the same library by status. Navigation moves to the bottom on narrow screens. Each view has a link you can bookmark, such as [Continue Watching](http://127.0.0.1:4200/#continue-watching). Switching views uses the loaded data. Reload after editing through the API.
 
 ## Local development
 
@@ -32,7 +34,12 @@ npm audit
 
 The production files are in `dist/cinetrack/browser/`. Commit `package-lock.json` with dependency changes.
 
-In a fresh demo, check for **Demo · Sample data**, four movies and three series. Browse the list and check that Harry Potter shows S1 E3. Without the optional poster cache, text cards take the place of artwork. Open **About CineTrack** for TMDB attribution.
+Check the following on desktop and at 320 CSS pixels wide with a fresh demo.
+
+1. **My library** shows **Demo · Sample data**, four movies and three series. The highlight shows Harry Potter at S1 E3.
+2. Use Tab and Enter to visit **Watchlist** (three titles), **Continue Watching** (two) and **Watched** (two). Reload and use Back to check the selected view.
+3. Return to **My library** and use the shelf arrows to reach the last title. Open a preview. Escape closes it and returns focus to the same control.
+4. Without the optional poster cache, check that each card still shows its title and type. Open **About CineTrack** for TMDB attribution in either mode.
 
 ## Source layout
 
