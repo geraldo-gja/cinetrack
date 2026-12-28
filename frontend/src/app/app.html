@@ -1,27 +1,44 @@
 @let current = view();
 @let library = page();
+@let search = query();
 <app-library-navigation
-  [current]="current"
+  [current]="search ? null : current"
   [demo]="library.kind === 'ready' && library.mode === 'DEMO'"
 />
 <main>
-  <section class="hero" [class.compact]="current.status" aria-labelledby="heading">
+  <section class="hero" [class.compact]="current.status || search" aria-labelledby="heading">
     <div class="frame">
-      <h1 id="heading">{{ current.label }}</h1>
-      <div class="counts" aria-live="polite">
-        @if (library.kind === 'ready') {
-          @if (current.status !== 'IN_PROGRESS') {
-            <svg aria-hidden="true"><use href="icons.svg#movie" /></svg>
-            {{ library.movies }} {{ library.movies === 1 ? 'movie' : 'movies' }}
-            <span class="divider"></span>
+      <h1 id="heading">{{ search ? 'Search' : current.label }}</h1>
+      @if (!search) {
+        <div class="counts" aria-live="polite">
+          @if (library.kind === 'ready') {
+            @if (current.status !== 'IN_PROGRESS') {
+              <svg aria-hidden="true"><use href="icons.svg#movie" /></svg>
+              {{ library.movies }} {{ library.movies === 1 ? 'movie' : 'movies' }}
+              <span class="divider"></span>
+            }
+            <svg aria-hidden="true"><use href="icons.svg#series" /></svg>
+            {{ library.series }} series
+          } @else if (library.kind === 'loading') {
+            Loading your library…
           }
-          <svg aria-hidden="true"><use href="icons.svg#series" /></svg>
-          {{ library.series }} series
-        } @else if (library.kind === 'loading') {
-          Loading your library…
-        }
-      </div>
-      @if (library.kind === 'ready' && !current.status && library.featured; as item) {
+        </div>
+      }
+      <form role="search" (submit)="submit($event, field)">
+        <svg aria-hidden="true"><use href="icons.svg#search" /></svg>
+        <input
+          #field
+          type="search"
+          aria-label="Search movies and series"
+          placeholder="Search movies and series"
+          [value]="search?.q ?? ''"
+          required
+          pattern=".*\S.*"
+          enterkeyhint="search"
+        />
+        <button class="action">Search</button>
+      </form>
+      @if (!search && library.kind === 'ready' && !current.status && library.featured; as item) {
         @if (item.progress; as progress) {
           <button class="featured" (click)="preview.open(item)" aria-haspopup="dialog">
             <app-poster [media]="item.media" />
@@ -37,7 +54,9 @@
     </div>
   </section>
   <div class="frame content">
-    @if (library.kind === 'error') {
+    @if (search) {
+      <app-search [query]="search" />
+    } @else if (library.kind === 'error') {
       <div role="alert">
         <h2>Couldn’t load your library</h2>
         <p>Check your connection and try again.</p>

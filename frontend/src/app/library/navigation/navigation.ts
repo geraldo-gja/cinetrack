@@ -7,7 +7,7 @@ import { LibraryView, libraryViews } from '../library-views';
   templateUrl: './navigation.html',
 })
 export class Navigation {
-  readonly current = input.required<LibraryView>();
+  readonly current = input.required<LibraryView | null>();
   readonly demo = input.required<boolean>();
   protected readonly views = libraryViews;
 }

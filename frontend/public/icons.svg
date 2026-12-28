@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="search" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+  </symbol>
   <symbol id="library" viewBox="0 0 24 24">
     <path d="M4 4v16M9 4v16M14 5l5 15" stroke-width="2.6"/>
   </symbol>

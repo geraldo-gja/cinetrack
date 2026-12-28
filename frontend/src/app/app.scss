@@ -40,12 +40,44 @@ h1 {
   background: #ffffff47;
   margin: 0 9px;
 }
+form {
+  display: flex;
+  align-items: center;
+  width: min(100%, 560px);
+  margin-top: 24px;
+  gap: 12px;
+  padding: 5px 5px 5px 17px;
+  background: #19181ef5;
+  border: 1px solid #ffffff38;
+  border-radius: 14px;
+  color: var(--muted);
+}
+form:focus-within {
+  border-color: #ff8097;
+  box-shadow: 0 0 0 3px #ff31542b;
+}
+input {
+  font: inherit;
+  min-width: 0;
+  flex: 1;
+  padding: 10px 0;
+  background: none;
+  color: white;
+  border: none;
+  outline: none;
+}
+input::placeholder {
+  color: var(--muted);
+}
+form .action {
+  color: white;
+}
 .featured {
   display: flex;
   max-width: min(100%, 520px);
   align-items: center;
   gap: 14px;
-  margin-top: 30px;
+  margin-top: 20px;
   background: #201e24bc;
   border: 1px solid #ffffff24;
   border-radius: 14px;
@@ -110,6 +142,20 @@ h1 {
   margin: 16px auto;
 }
 @media (max-width: 680px) {
+  form {
+    padding-left: 12px;
+    gap: 6px;
+  }
+  form svg {
+    display: none;
+  }
+  input::placeholder {
+    font-size: 0.83rem;
+  }
+  form .action {
+    padding-inline: 12px;
+    font-size: 0.875rem;
+  }
   .hero {
     min-height: 278px;
     background-position: 70% center;
@@ -130,7 +176,7 @@ h1 {
     margin-top: 14px;
   }
   .featured {
-    margin-top: 26px;
+    margin-top: 18px;
     gap: 10px;
     padding-right: 9px;
   }

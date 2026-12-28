@@ -33,3 +33,38 @@ export function isMedia(value: unknown): value is Media {
     (value.overview === null || typeof value.overview === 'string')
   );
 }
+
+export interface CatalogMedia extends Media {
+  source: 'DEMO' | 'TMDB';
+  externalId: string;
+  genres: string[];
+  runtimeMinutes: number | null;
+}
+
+export interface CatalogHit {
+  media: CatalogMedia;
+  libraryItemId: string | null;
+}
+
+export function mediaKey({ source, mediaType, externalId }: CatalogMedia) {
+  return source + '/' + mediaType + '/' + externalId;
+}
+
+export function isCatalogMedia(media: unknown): media is CatalogMedia {
+  return (
+    isMedia(media) &&
+    'source' in media &&
+    (media.source === 'DEMO' || media.source === 'TMDB') &&
+    'externalId' in media &&
+    typeof media.externalId === 'string' &&
+    /^[1-9]\d*$/.test(media.externalId) &&
+    'genres' in media &&
+    Array.isArray(media.genres) &&
+    media.genres.every((genre) => typeof genre === 'string' && genre.trim().length > 0) &&
+    'runtimeMinutes' in media &&
+    (media.runtimeMinutes === null ||
+      (typeof media.runtimeMinutes === 'number' &&
+        Number.isInteger(media.runtimeMinutes) &&
+        media.runtimeMinutes > 0))
+  );
+}

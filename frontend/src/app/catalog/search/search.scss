@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+h2[tabindex] {
+  border-inline-start: 4px solid var(--accent);
+  padding-left: 12px;
+  line-height: 1.2;
+  outline: none;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 24px 0;
+}
+li:not([role]) {
+  display: grid;
+  position: relative;
+  grid-template-columns: clamp(95px, 9vw, 138px) minmax(0, 1fr);
+  gap: 20px;
+  padding: 12px;
+  align-items: center;
+  background: #16161c;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+li:has(.title:hover) {
+  border-color: #ff315480;
+  background: #1d1b22;
+}
+.title {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.24;
+  text-align: left;
+  margin: 5px 0 18px;
+  overflow-wrap: anywhere;
+}
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.title svg {
+  color: var(--accent);
+  width: 18px;
+}
+li app-save-button {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+nav a:hover {
+  background: #383740;
+}
+.previous svg {
+  transform: rotate(180deg);
+}
+dialog[open] {
+  width: min(94%, 740px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 26px;
+}
+dialog .round {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+dialog .meta {
+  display: block;
+  margin-right: 27px;
+}
+dialog h2 {
+  margin: 10px 0;
+  line-height: 1.15;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+}
+strong {
+  color: #ff8198;
+  font-size: 0.85rem;
+}
+@media (max-width: 800px) {
+  ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 590px) {
+  dialog[open] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px;
+  }
+  dialog app-poster {
+    width: min(55%, 130px);
+    margin-inline: auto;
+  }
+  dialog .meta {
+    margin: 0;
+  }
+  li:not([role]) {
+    grid-template-columns: 32% minmax(0, 1fr);
+    padding: 10px;
+    gap: 12px;
+  }
+  .title {
+    margin-bottom: 12px;
+  }
+  .meta {
+    font-size: 0.8rem;
+  }
+}

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
-import { forkJoin, map } from 'rxjs';
-import { isMedia, Media } from '../catalog/media.model';
+import { inject, Service, signal } from '@angular/core';
+import { forkJoin, map, Subject } from 'rxjs';
+import { CatalogHit, isCatalogMedia, mediaKey, isMedia, Media } from '../catalog/media.model';
 import { isProgress, Progress } from '../progress/progress.model';
 
 export interface LibraryItem {
@@ -65,6 +65,42 @@ function parseMode(data: unknown) {
 @Service()
 export class LibraryApi {
   private readonly http = inject(HttpClient);
+  private readonly saves = signal(new Map<string, 'saving' | 'saved' | 'error'>());
+  private readonly saved = new Subject<void>();
+  readonly changes = this.saved.asObservable();
+
+  saveState(hit: CatalogHit) {
+    return hit.libraryItemId ? 'saved' : this.saves().get(mediaKey(hit.media));
+  }
+
+  save(hit: CatalogHit) {
+    const state = this.saveState(hit);
+    if (state === 'saved' || state === 'saving') return;
+
+    // Both the result and its dialog share the write, even if the user navigates away.
+    const { source, mediaType, externalId } = hit.media;
+    const key = mediaKey(hit.media);
+    const update = (status: 'saving' | 'saved' | 'error') =>
+      this.saves.update((states) => new Map(states).set(key, status));
+    update('saving');
+    this.http
+      .post<unknown>('/api/v1/library', { source, mediaType, externalId }, { timeout: 10000 })
+      .pipe(
+        map((item) => {
+          if (!isItem(item) || !isCatalogMedia(item.media) || mediaKey(item.media) !== key) {
+            throw new Error('Invalid saved item');
+          }
+          return item;
+        }),
+      )
+      .subscribe({
+        next: () => {
+          update('saved');
+          this.saved.next();
+        },
+        error: () => update('error'),
+      });
+  }
 
   load() {
     return forkJoin({
