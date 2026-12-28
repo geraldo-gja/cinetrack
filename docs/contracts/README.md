@@ -1,6 +1,6 @@
 # CineTrack data model and API
 
-[PDF edition](./CineTrack-contracts-v0.1.0.pdf) · [OpenAPI with examples](./openapi.yaml) · [System architecture](../architecture/README.md)
+[Original design PDF (before V3)](./CineTrack-contracts-v0.1.0.pdf) · [OpenAPI with examples](./openapi.yaml) · [System architecture](../architecture/README.md)
 
 **v0.1.0 design.** These operations describe the planned local API for one user without authentication. Import `openapi.yaml` in Postman to inspect the requests and examples. The sample titles are fictional.
 
@@ -30,7 +30,7 @@ Choose the mode at startup. Expose `GET /api/v1/config` locally, without probing
 
 | Mode | Catalog and data | Configuration response |
 | --- | --- | --- |
-| Demo, default | Independent local catalog and artwork. Seed examples once. No external traffic or keys. | `{"mode":"DEMO", "catalog":"CONFIGURED"}` |
+| Demo, default | Local selection of real titles and simulated viewing history. Optional local posters. No external traffic or keys at runtime. | `{"mode":"DEMO", "catalog":"CONFIGURED"}` |
 | Real | The backend alone calls TMDB. No fallback to examples. | `{"mode":"REAL", "catalog":"CONFIGURED"}` |
 | Real, no token | Search, details and new lookups return 503. Local reads and edits still work. | `{"mode":"REAL", "catalog":"UNCONFIGURED"}` |
 
@@ -42,6 +42,12 @@ Use separate PostgreSQL databases and volumes with the same base migrations. Run
 - **Metadata.** Require a nonblank display title. Use `null` for unavailable optional values, including the original title, year (1–9999), poster, overview and runtime. Use a distinct array of normalized English genre labels, empty when unknown. Keep runtime positive in whole minutes. Store only permitted metadata and poster references. Never persist provider payloads or credentials.
 - **Membership.** Require `UNIQUE (media_id)` and a foreign key to `media.id`. A snapshot can outlive removal subject to retention rules. Delete the item and its checkpoint together. Saving again creates a fresh UUID and a server-assigned `added_at` in UTC.
 - **Position.** Require all three progress fields to be null together or all present with season and episode greater than zero. Use explicit null checks. Constrain status to the three values below and require a checkpoint for `IN_PROGRESS`. The service verifies the immutable media type before writing inside the transaction. No movie can store progress.
+
+### TMDB snapshot lifetime
+
+V3 adds an internal nullable `media.tmdb_cached_at` timestamp. A real save or successful detail lookup for a saved title writes the normalized metadata and timestamp together. Searches, repeated saves, failures and progress edits leave the timestamp alone. Demo rows have no TMDB timestamp.
+
+Real mode checks at startup and hourly, even without a token. At 179 days the next check clears cached fields, including any poster URL and the timestamp, and replaces the title with `Movie #<id>` or `Series #<id>`. The catalog key still identifies the entry. All personal fields in `library_items` survive. A later successful detail lookup restores the metadata. Pre-V3 TMDB rows have unknown age and expire at first startup.
 
 ### Later ownership and translations
 

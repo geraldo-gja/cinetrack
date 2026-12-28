@@ -1,0 +1,52 @@
+@use '@fontsource-variable/manrope';
+
+:root {
+  color-scheme: dark;
+  --accent: #ff3154;
+  --background: #0c0c10;
+  font-family: 'Manrope Variable', sans-serif;
+  background: var(--background);
+  color: #faf9fa;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:focus-visible {
+  outline: 3px solid #ff7090;
+  outline-offset: 3px;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h2 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: -0.04em;
+}
+p {
+  line-height: 1.6;
+  color: #c4c1cb;
+}

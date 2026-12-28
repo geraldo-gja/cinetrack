@@ -1,6 +1,21 @@
 name: cinetrack-${CINETRACK_MODE:-demo}
 
 services:
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_ORIGIN: ${API_ORIGIN:-http://api:8080}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4200}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
   db:
     build: ./infra/postgres
     environment:
@@ -30,6 +45,7 @@ services:
       SERVER_ADDRESS: 0.0.0.0
     volumes:
       - credentials:/run/cinetrack:ro
+      - ./.cinetrack-cache/${CINETRACK_MODE:-demo}/posters:/app/.cinetrack-cache/posters
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     healthcheck:

@@ -2,7 +2,7 @@
 
 [View the architecture diagrams and notes as a PDF](./CineTrack%20architecture%20%C2%B7%20v0.1.0.pdf)
 
-This design targets a single user on a local machine. Docker Compose runs one Spring Boot API and PostgreSQL. The Angular client can join later, so the complete backend flow can be tested over HTTP first.
+This design targets a single user on a local machine. Docker Compose runs the Angular client, Spring Boot API and PostgreSQL. An unprivileged Nginx server serves the Angular build and forwards `/api/v1/` and `/demo/posters/` to the API. The browser uses same-origin requests. The API also has a loopback port for direct HTTP tests.
 
 ![Angular, Spring Boot and the two isolated data paths](system-overview.svg)
 

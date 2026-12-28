@@ -55,6 +55,8 @@
   <text class="type" x="512" y="454">text[]</text>
   <text class="field" x="96" y="490">runtime_minutes</text>
   <text class="type" x="512" y="490">integer ?</text>
+  <text class="field" x="96" y="526">tmdb_cached_at</text>
+  <text class="type" x="512" y="526">timestamptz ?</text>
   <text class="key" x="728" y="130">PK</text>
   <text class="field" x="778" y="130">id</text>
   <text class="type" x="1194" y="130">uuid</text>
@@ -71,8 +73,8 @@
   <text class="type" x="1194" y="394">integer ?</text>
   <text class="field" x="778" y="430">progress_updated_at</text>
   <text class="type" x="1194" y="430">timestamptz ?</text>
-  <path d="M46 510H512M728 469H1194" stroke="#ccd2de" stroke-width="2"/>
-  <text class="note" x="46" y="550">U1 · One unique key across all three fields.</text>
+  <path d="M46 538H512M728 469H1194" stroke="#ccd2de" stroke-width="2"/>
+  <text class="note" x="46" y="564">U1 · One unique key across all three fields.</text>
   <text class="note" x="728" y="508">All three progress fields are set together.</text>
   <text class="note" x="728" y="546">Movies always leave them empty.</text>
   <text class="note" x="34" y="624">PK · Primary key</text>
