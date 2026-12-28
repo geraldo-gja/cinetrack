@@ -2,7 +2,7 @@ FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f4675
 WORKDIR /workspace
 ENV NG_CLI_ANALYTICS=false
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --no-fund --no-audit
+RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-fund --no-audit
 COPY angular.json tsconfig*.json ./
 COPY public public
 COPY src src

@@ -10,7 +10,7 @@
       </button>
     }
   </div>
-  <ul #shelf (scroll)="measure()" tabindex="0" aria-labelledby="latest">
+  <ul #shelf (scroll)="measure()" aria-labelledby="latest">
     @for (item of items(); track item.id) {
       @let media = item.media;
       <li>
