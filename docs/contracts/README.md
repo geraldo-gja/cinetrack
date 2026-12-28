@@ -30,7 +30,7 @@ Choose the mode at startup. Expose `GET /api/v1/config` locally, without probing
 
 | Mode | Catalog and data | Configuration response |
 | --- | --- | --- |
-| Demo, default | Independent local catalog and artwork. Seed examples once. No external traffic or keys. | `{"mode":"DEMO", "catalog":"CONFIGURED"}` |
+| Demo, default | Local selection of real titles and simulated viewing history. Optional local posters. No external traffic or keys at runtime. | `{"mode":"DEMO", "catalog":"CONFIGURED"}` |
 | Real | The backend alone calls TMDB. No fallback to examples. | `{"mode":"REAL", "catalog":"CONFIGURED"}` |
 | Real, no token | Search, details and new lookups return 503. Local reads and edits still work. | `{"mode":"REAL", "catalog":"UNCONFIGURED"}` |
 

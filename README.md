@@ -10,7 +10,7 @@ See the [system architecture](docs/architecture/README.md) and [data model and A
 
 ## Start with Docker Compose
 
-Use Docker with Linux containers and a recent Compose plugin. The first build needs internet access to download images, Gradle and dependencies. No host JDK, Angular, API keys or `.env` file are required. From the repository root, run
+Use Docker with Linux containers and a recent Compose plugin. The first build needs internet access to download images, Gradle and dependencies. No host JDK, Angular, API keys or `.env` file are required. For local artwork, optionally run `pwsh -File ./infra/prepare-demo-posters.ps1` from the repository root before starting Compose. Then run
 
 ```sh
 docker compose up --build --wait
@@ -22,14 +22,26 @@ Both services should be healthy. The API returns HTTP 200 with `{"status":"UP"}`
 
 ### Demo · Sample data
 
-The default catalog contains ten fictional titles with original artwork and no external lookups. A fresh demo library starts with three titles on the Watchlist, two in Continue Watching and two in Watched. The initial highlight is *The Ember Line*, season 1, episode 3. Delete any item and it stays searchable. Even an empty library stays empty after a restart.
+The demo uses a fixed selection from TMDB's weekly [movies](https://developer.themoviedb.org/reference/trending-movies) and [TV series](https://developer.themoviedb.org/reference/trending-tv) lists on December 28, 2026. Viewing history is simulated. The catalog does not change with the rankings.
+
+| Rank | Movie | Series |
+| --- | --- | --- |
+| 1 | Avengers: Doomsday | Harry Potter |
+| 2 | Dune: Part Three | Dexter: Resurrection |
+| 3 | The Further Mis-Adventures of Cliff Booth | Eshref Tek |
+| 4 | The Odyssey | 12 12 12 |
+| 5 | Ray Gunn | Tantara |
+
+A fresh demo starts with three items on the Watchlist, two in Continue Watching and two in Watched. The highlight is *Harry Potter*, season 1, episode 3. Deleting a library entry leaves the title searchable. An empty library stays empty after a restart.
+
+**Optional poster cache.** The [preparation script](infra/prepare-demo-posters.ps1) uses PowerShell 7.3 or later and the [ten public image references](infra/demo-posters.csv). It needs internet access only during preparation. It validates all ten downloads before replacing local JPEGs in `.cinetrack-cache/demo/posters/`. No TMDB key is required. The demo API only reads local images and removes expired files at startup and hourly after 179 days. Missing artwork produces a null `posterUrl`. To refresh, repeat the command and run `docker compose restart api`. Keep this directory reserved for demo cache files. Clear it manually before prolonged offline storage. Do not redistribute artwork without permission. See [TMDB attribution](#tmdb-attribution).
 
 Open these links while Compose is running.
 
 1. [Check the mode](http://127.0.0.1:8080/api/v1/config). Expect `{"mode":"DEMO","catalog":"CONFIGURED"}`.
-2. [Search for Night Signal](http://127.0.0.1:8080/api/v1/catalog/search?q=Night%20Signal). The movie and series share an external ID and both lack posters. Try [a paginated search](http://127.0.0.1:8080/api/v1/catalog/search?q=the&page=1) and follow `hasNext` by incrementing `page`.
-3. [Read the series details](http://127.0.0.1:8080/api/v1/catalog/DEMO/SERIES/42). After saving the series, repeat the search to see its `libraryItemId`. The movie has its own membership.
-4. [Read the library](http://127.0.0.1:8080/api/v1/library). Local poster paths such as [Paper Harbor](http://127.0.0.1:8080/demo/posters/paper-harbor.svg) resolve against the API origin.
+2. [Search for Eshref Tek](http://127.0.0.1:8080/api/v1/catalog/search?q=Eshref). Try [a paginated search](http://127.0.0.1:8080/api/v1/catalog/search?q=e&page=1) and follow `hasNext` by incrementing `page`.
+3. [Read the series details](http://127.0.0.1:8080/api/v1/catalog/DEMO/SERIES/42). After saving the series, repeat the search to see its `libraryItemId`. Demo IDs are local. The movie with ID 42 has its own membership.
+4. [Read the library](http://127.0.0.1:8080/api/v1/library). With artwork installed, local paths such as [the featured poster](http://127.0.0.1:8080/demo/posters/series-47.jpg) resolve against the API origin.
 
 ### Use the library API
 
@@ -90,7 +102,7 @@ docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT version, d
 docker compose exec db psql -U cinetrack -d cinetrack_demo -c "SELECT usename, application_name FROM pg_stat_activity WHERE datname = current_database() AND client_addr IS NOT NULL"
 ```
 
-Expect V1, [the demo-only V2](backend/src/main/resources/db/demo/V2__seed_demo_catalog.sql) and [V3](backend/src/main/resources/db/migration/V3__track_tmdb_cache_age.sql) once each, plus a PostgreSQL JDBC connection. Real mode runs V1 and V3. V2 preserves existing demo items during upgrades. V3 marks any prior TMDB metadata of unknown age for cleanup. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
+Expect V1 through V4 once each, plus a PostgreSQL JDBC connection. Real mode runs V1 and V3 only. [V2](backend/src/main/resources/db/demo/V2__seed_demo_catalog.sql) seeds demo items. [V3](backend/src/main/resources/db/migration/V3__track_tmdb_cache_age.sql) tracks real metadata age. [V4](backend/src/main/resources/db/demo/V4__replace_demo_titles.sql) replaces the original demo titles without resetting library entries, progress or removals. The old sixth movie slot becomes the fifth series. Flyway 13.15.0 reports that it has verified PostgreSQL through version 18. The integration check below also exercises PostgreSQL 19.0, the version pinned in this project.
 
 Run `pwsh -File ./infra/verify-compose.ps1` with PowerShell 7.3 or later to verify persistence. In an isolated project, the script searches for a series, saves it and corrects episode 5 to episode 3 over HTTP. It recreates both containers, checks the migration history and highlight, and repeats the save. It then empties the library and recreates both containers again to verify that the examples stay deleted. It removes its own test volumes on exit.
 
