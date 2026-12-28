@@ -1,10 +1,10 @@
 # CineTrack
 
-CineTrack is a personal movie and TV tracker. The first release will let you search for titles, manage a watchlist, and resume a series from the last episode you watched.
+CineTrack is a personal movie and TV tracker. Search for movies and series, check their details and save titles to your Watchlist.
 
 ## Project status
 
-The Angular home page shows your saved movies, series and episode progress. It is read-only for now. Use the Spring Boot API to search and edit the demo library or a separate personal library backed by TMDB. Flyway creates the PostgreSQL schema. Spring Data JPA and Hibernate validate it and persist changes.
+The Angular client shows your saved movies, series and episode progress. Choose **Save to Watchlist** from search results or title details. Use the Spring Boot API to change viewing status, edit episode progress or remove an item. The demo library is separate from the personal library backed by TMDB. Flyway creates the PostgreSQL schema. Spring Data JPA and Hibernate validate it and persist changes.
 
 See the [system architecture](docs/architecture/README.md) and [data model and API contracts](docs/contracts/README.md) for the v0.1.0 design. The [OpenAPI file](docs/contracts/openapi.yaml) includes examples for all nine operations. Eight are available in both configured modes.
 
@@ -18,7 +18,7 @@ docker compose ps
 curl -i http://127.0.0.1:8080/actuator/health
 ```
 
-Open [My library](http://127.0.0.1:4200). A fresh demo shows four movies and three series. Titles appear in place of missing artwork. Reload the page after editing the library through the API.
+Open [My library](http://127.0.0.1:4200). A fresh demo shows four movies and three series. Search for **Eshref Tek**, open its details and save it. The result changes to **In library** and the series appears in **Watchlist**. Titles appear in place of missing artwork. Reload the page after editing the library directly through the API.
 
 All three services should be healthy. The API returns HTTP 200 with `{"status":"UP"}` and includes database health in the overall status. On Windows, use `curl.exe` or send a GET request to the same URL in Postman. The web client and API listen on loopback. PostgreSQL stays inside the Compose network.
 

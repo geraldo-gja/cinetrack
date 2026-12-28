@@ -1,6 +1,8 @@
 # CineTrack web client
 
-**My library** shows recent additions and highlights the last episode saved for the series selected by the [CineTrack API](../docs/contracts/openapi.yaml). Select a poster or the highlight to preview the saved title. Search and library edits still go through the API.
+**My library** shows recent additions and highlights the last episode saved for the series selected by the [CineTrack API](../docs/contracts/openapi.yaml). Select a poster or the highlight to preview the saved title.
+
+Search from any library view. Compare the type and year, then open a title to read its synopsis, genres and runtime when available. Choose **Save to Watchlist** on a result or in its details. **In library** means the title is already saved in one of your lists. The search term and page stay in the URL so you can reload or use Back.
 
 Use **Watchlist**, **Continue Watching** and **Watched** to browse the same library by status. Navigation moves to the bottom on narrow screens. Each view has a link you can bookmark, such as [Continue Watching](http://127.0.0.1:4200/#continue-watching). Switching views uses the loaded data. Reload after editing through the API.
 
@@ -40,11 +42,13 @@ Check the following on desktop and at 320 CSS pixels wide with a fresh demo.
 2. Use Tab and Enter to visit **Watchlist** (three titles), **Continue Watching** (two) and **Watched** (two). Reload and use Back to check the selected view.
 3. Return to **My library** and use the shelf arrows to reach the last title. Open a preview. Escape closes it and returns focus to the same control.
 4. Without the optional poster cache, check that each card still shows its title and type. Open **About CineTrack** for TMDB attribution in either mode.
+5. Search for **e**. Open **Avengers: Doomsday** with Enter and return with Escape. Save it from the results. **Eshref Tek** should still offer **Save to Watchlist**. Save the series from its details and check that both entries survive a reload. Watchlist now has five titles.
+6. Follow **Next page** and use Back. Try an unmatched title and then a valid one. If the catalog is unavailable, restore the connection and use **Try again**.
 
 ## Source layout
 
-- `src/app/catalog/` validates media fields and poster locations.
-- `src/app/library/` reads the mode and library, validates responses and renders saved titles.
+- `src/app/catalog/` handles search, pagination, details and save controls, and validates catalog responses and poster locations.
+- `src/app/library/` reads the mode and library, saves titles, validates responses and renders saved titles.
 - `src/app/progress/` represents season and episode checkpoints.
 
 Manrope is served locally under the [SIL Open Font License](public/manrope-license.txt).
