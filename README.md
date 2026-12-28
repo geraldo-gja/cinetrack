@@ -31,7 +31,7 @@ Stop with `docker compose down`. Start again with `docker compose up --wait` to 
 | --- | --- | --- | --- |
 | ![Search result for Eshref Tek](docs/screenshots/search.png) | ![Series synopsis and Save to Watchlist button](docs/screenshots/details.png) | ![Edit Progress with season 1 and episode 3](docs/screenshots/progress.png) | ![Eshref Tek back in Continue Watching at S1 E3](docs/screenshots/continue-watching.png) |
 
-These screenshots show the default demo with title cards. You can [prepare posters locally](#demo-sample-data) before starting Compose.
+These screenshots use posters from [TMDB](#tmdb-attribution). To see the same artwork, [prepare the optional poster cache](#demo-sample-data) before starting Compose. Without it, the demo displays title cards.
 
 ## Choose a catalog
 
