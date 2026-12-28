@@ -48,9 +48,9 @@ try {
         Assert-ApiReady
         $history = 'SELECT version, checksum, installed_on FROM flyway_schema_history WHERE success ORDER BY installed_rank'
         $before = @(Invoke-TestQuery $history)
-        if ($before.Count -ne 3 -or $before[0] -notmatch '^1\|' -or $before[1] -notmatch '^2\|' -or
-            $before[2] -notmatch '^3\|') {
-            throw 'Expected the schema, demo data and metadata retention migrations'
+        if ($before.Count -ne 4 -or $before[0] -notmatch '^1\|' -or $before[1] -notmatch '^2\|' -or
+            $before[2] -notmatch '^3\|' -or $before[3] -notmatch '^4\|') {
+            throw 'Expected migrations V1 through V4 in demo mode'
         }
         $api = "$(Get-TestApiUrl)/api/v1"
         $library = "$api/library"
@@ -62,8 +62,29 @@ try {
             $statuses -notcontains 'IN_PROGRESS' -or -not $initial.featuredItemId) {
             throw 'Expected a populated demo library'
         }
-        $search = Invoke-RestMethod "$api/catalog/search?q=Night%20Signal" -TimeoutSec 10
-        if ($search.results.Count -ne 2) { throw 'Expected two Night Signal titles' }
+        $search = Invoke-RestMethod "$api/catalog/search?q=Eshref" -TimeoutSec 10
+        if ($search.results.Count -ne 1 -or $search.results[0].media.title -ne 'Eshref Tek') {
+            throw 'Expected the demo series'
+        }
+        $count = Invoke-TestQuery "SELECT count(*) FROM media WHERE source = 'DEMO'"
+        if ($count -ne '10') { throw 'Expected ten demo titles' }
+        $posters = 0
+        foreach ($entry in Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'demo-posters.csv')) {
+            $details = Invoke-RestMethod "$api/catalog/DEMO/$($entry.type)/$($entry.demoId)" -TimeoutSec 10
+            $file = "$($entry.type.ToLowerInvariant())-$($entry.demoId).jpg"
+            $local = Join-Path '.cinetrack-cache/demo/posters' $file
+            if (Test-Path -LiteralPath $local) {
+                if ($details.media.posterUrl -ne "/demo/posters/$file") { throw "Missing local URL for $file" }
+                $image = Invoke-WebRequest "$(Get-TestApiUrl)/demo/posters/$file" -TimeoutSec 10
+                $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([byte[]]$image.Content))
+                if ($image.Headers['Content-Type'] -notcontains 'image/jpeg' -or
+                    $hash -ne (Get-FileHash -LiteralPath $local).Hash) { throw "Wrong poster for $file" }
+                $posters++
+            } elseif ($null -ne $details.media.posterUrl) {
+                throw "Unexpected URL for absent poster $file"
+            }
+        }
+        Write-Output "Verified ten titles and $posters local posters."
         $key = '{"source":"DEMO","mediaType":"SERIES","externalId":"42"}'
         $item = Invoke-RestMethod -Uri $library -Method Post -ContentType 'application/json' -TimeoutSec 10 `
             -Body $key -StatusCodeVariable status
