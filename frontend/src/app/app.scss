@@ -1,0 +1,155 @@
+.frame {
+  width: min(89%, 1460px);
+  margin-inline: auto;
+}
+header {
+  background: #0d0c10;
+  border-bottom: 1px solid #ffffff0f;
+}
+.bar,
+.brand,
+.demo,
+.counts {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  height: 78px;
+  gap: 20px;
+}
+.brand {
+  margin-right: auto;
+  font-size: 1.65rem;
+  letter-spacing: -0.055em;
+  font-weight: 850;
+}
+.brand img {
+  margin-right: 7px;
+}
+.brand span {
+  color: var(--accent);
+}
+.demo {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #e8dee3;
+  background: #21161c;
+  border: 1px solid #47212e;
+  padding: 7px 13px;
+  border-radius: 30px;
+  gap: 9px;
+}
+.demo::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.about {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  color: #ccc8d0;
+  border-radius: 12px;
+}
+.about svg {
+  width: 25px;
+  height: 25px;
+}
+.about:hover {
+  color: white;
+}
+.hero {
+  background:
+    linear-gradient(0deg, var(--background), transparent 49%),
+    linear-gradient(90deg, var(--background) 0%, #0c0c10cc 20%, #0c0c1010 67%),
+    url('/cinema.webp') center 53% / cover no-repeat;
+  display: grid;
+  align-items: center;
+  min-height: clamp(255px, 23vw, 400px);
+  padding-block: 35px 52px;
+}
+h1 {
+  font-size: clamp(3.1rem, 5.7vw, 6rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.065em;
+}
+.counts {
+  margin-top: 21px;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e2dce1;
+  min-height: 24px;
+}
+.counts svg {
+  color: var(--accent);
+}
+.divider {
+  width: 1px;
+  height: 18px;
+  background: #ffffff47;
+  margin: 0 10px;
+}
+.action {
+  border-radius: 9px;
+  background: #be0e36;
+  padding: 0.65rem 1.4rem;
+  font-weight: 700;
+}
+.action:hover {
+  background: #d7103e;
+}
+dialog {
+  background: #19181e;
+  width: min(90%, 420px);
+  padding: 30px;
+  border: solid 1px #ffffff25;
+  border-radius: 18px;
+}
+dialog::backdrop {
+  background: #000a;
+}
+dialog img {
+  margin-top: 10px;
+}
+form {
+  text-align: right;
+}
+@media (max-width: 620px) {
+  .bar {
+    height: 65px;
+    gap: 8px;
+  }
+  .brand {
+    font-size: 1.25rem;
+  }
+  .brand img {
+    width: 28px;
+    margin-right: 4px;
+  }
+  .demo {
+    padding: 6px 8px;
+    font-size: 0.66rem;
+    gap: 5px;
+  }
+  .hero {
+    min-height: 215px;
+    background-position: 70% center;
+  }
+  .counts {
+    font-size: 0.88rem;
+    margin-top: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .bar {
+    gap: 2px;
+  }
+  .demo::before {
+    display: none;
+  }
+}

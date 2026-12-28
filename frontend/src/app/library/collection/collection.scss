@@ -1,0 +1,134 @@
+.section-header,
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 {
+  margin-right: auto;
+}
+h2::before {
+  content: '';
+  width: 4px;
+  height: 1em;
+  background: var(--accent);
+  border-radius: 4px;
+}
+button {
+  background: #1d1c22;
+  border: 1px solid #ffffff1a;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+button:enabled:hover {
+  background: #383740;
+}
+ul {
+  --columns: 6;
+  --gap: clamp(14px, 1.5vw, 25px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  gap: var(--gap);
+  padding: 0;
+  margin: 22px 0 60px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  list-style: none;
+}
+li {
+  min-width: 0;
+  scroll-snap-align: start;
+  --ink: #693146;
+}
+.poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #1f1f27;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+li:nth-child(4n + 2) {
+  --ink: #394678;
+}
+li:nth-child(4n + 3) {
+  --ink: #6d452e;
+}
+li:nth-child(4n) {
+  --ink: #235757;
+}
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10%;
+  overflow: hidden;
+  background:
+    repeating-radial-gradient(
+      ellipse at 115% 0%,
+      transparent 0 11px,
+      #ffffff14 12px,
+      transparent 13px
+    ),
+    linear-gradient(155deg, var(--ink), #131319);
+  font-size: clamp(1rem, 1.4vw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.placeholder img {
+  filter: grayscale(1);
+  opacity: 0.8;
+}
+h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 14px 0 5px;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.meta {
+  color: #b0adb9;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.meta span {
+  padding-inline: 3px;
+}
+@media (max-width: 1150px) {
+  ul {
+    --columns: 5;
+  }
+}
+@media (max-width: 920px) {
+  ul {
+    --columns: 4;
+  }
+}
+@media (max-width: 700px) {
+  ul {
+    --columns: 3;
+  }
+}
+@media (max-width: 520px) {
+  ul {
+    --columns: 2;
+    margin-top: 16px;
+  }
+  h3 {
+    font-size: 0.92rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ul {
+    scroll-behavior: auto;
+  }
+}

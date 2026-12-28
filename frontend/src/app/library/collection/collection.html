@@ -1,0 +1,38 @@
+<section aria-labelledby="latest">
+  <div class="section-header">
+    <h2 id="latest">Recently added</h2>
+    @if (!atStart() || !atEnd()) {
+      <button aria-label="Previous titles" [disabled]="atStart()" (click)="move(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+      </button>
+      <button aria-label="Next titles" [disabled]="atEnd()" (click)="move(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      </button>
+    }
+  </div>
+  <ul #shelf (scroll)="measure()" tabindex="0" aria-labelledby="latest">
+    @for (item of items(); track item.id) {
+      @let media = item.media;
+      <li>
+        @if (media.posterUrl && !missing().has(item.id)) {
+          <img class="poster" [src]="media.posterUrl" alt="" (error)="hidePoster(item.id)" />
+        } @else {
+          <div class="poster placeholder" aria-hidden="true">
+            <img src="cinetrack.svg" alt="" width="24" height="24" />
+            <strong>{{ media.title }}</strong>
+          </div>
+        }
+        <h3 [title]="media.title">{{ media.title }}</h3>
+        <div class="meta">
+          @if (media.releaseYear) {
+            {{ media.releaseYear }} <span>·</span>
+          }
+          {{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }}
+          @if (item.status === 'IN_PROGRESS' && item.progress; as progress) {
+            <span>·</span> S{{ progress.season }} E{{ progress.episode }}
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</section>
