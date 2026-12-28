@@ -3,6 +3,7 @@ export interface Media {
   mediaType: 'MOVIE' | 'SERIES';
   releaseYear: number | null;
   posterUrl: string | null;
+  overview: string | null;
 }
 
 function isPoster(value: unknown): boolean {
@@ -27,6 +28,8 @@ export function isMedia(value: unknown): value is Media {
     'releaseYear' in value &&
     (value.releaseYear === null || Number.isInteger(value.releaseYear)) &&
     'posterUrl' in value &&
-    isPoster(value.posterUrl)
+    isPoster(value.posterUrl) &&
+    'overview' in value &&
+    (value.overview === null || typeof value.overview === 'string')
   );
 }

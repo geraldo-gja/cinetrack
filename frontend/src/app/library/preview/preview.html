@@ -1,0 +1,29 @@
+<dialog #dialog aria-labelledby="preview-title" (close)="item.set(null)">
+  <button class="round" aria-label="Close preview" (click)="close()">
+    <svg aria-hidden="true"><use href="icons.svg#close" /></svg>
+  </button>
+  @if (item(); as entry) {
+    @let media = entry.media;
+    <app-poster [media]="media" />
+    <div>
+      @let status = statusView(entry.status);
+      <span class="status">
+        <svg aria-hidden="true"><use [attr.href]="'icons.svg#' + status.icon" /></svg>
+        {{ status.label }}
+      </span>
+      <h2 id="preview-title">{{ media.title }}</h2>
+      <div class="meta">
+        {{ media.mediaType === 'MOVIE' ? 'Movie' : 'Series' }}
+        @if (media.releaseYear) {
+          · {{ media.releaseYear }}
+        }
+      </div>
+      @if (entry.status === 'IN_PROGRESS' && entry.progress; as progress) {
+        <strong>Last watched · S{{ progress.season }} E{{ progress.episode }}</strong>
+      }
+      @if (media.overview) {
+        <p>{{ media.overview }}</p>
+      }
+    </div>
+  }
+</dialog>

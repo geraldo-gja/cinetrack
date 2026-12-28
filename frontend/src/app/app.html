@@ -1,74 +1,67 @@
-@let page = state();
-<header>
-  <div class="frame bar">
-    <div class="brand">
-      <img src="cinetrack.svg" width="38" height="38" alt="" />Cine<span>Track</span>
-    </div>
-    @if (page.kind === 'ready' && page.mode === 'DEMO') {
-      <span class="demo">Demo · Sample data</span>
-    }
-    <button
-      class="about"
-      aria-label="About CineTrack"
-      title="About CineTrack"
-      (click)="credits.showModal()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 11v5m0-9v.5" />
-      </svg>
-    </button>
-  </div>
-</header>
+@let current = view();
+@let library = page();
+<app-library-navigation
+  [current]="current"
+  [demo]="library.kind === 'ready' && library.mode === 'DEMO'"
+/>
 <main>
-  <section class="hero">
+  <section class="hero" [class.compact]="current.status" aria-labelledby="heading">
     <div class="frame">
-      <h1>My library</h1>
+      <h1 id="heading">{{ current.label }}</h1>
       <div class="counts" aria-live="polite">
-        @if (page.kind === 'ready') {
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M7 3v18M17 3v18M3 9h4m10 0h4M3 15h4m10 0h4M7 12h10" />
-          </svg>
-          {{ page.movies }} {{ page.movies === 1 ? 'movie' : 'movies' }}
-          <span class="divider"></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="14" rx="3" />
-            <path d="M8 21h8" />
-          </svg>
-          {{ page.series }} series
-        } @else if (page.kind === 'loading') {
+        @if (library.kind === 'ready') {
+          @if (current.status !== 'IN_PROGRESS') {
+            <svg aria-hidden="true"><use href="icons.svg#movie" /></svg>
+            {{ library.movies }} {{ library.movies === 1 ? 'movie' : 'movies' }}
+            <span class="divider"></span>
+          }
+          <svg aria-hidden="true"><use href="icons.svg#series" /></svg>
+          {{ library.series }} series
+        } @else if (library.kind === 'loading') {
           Loading your library…
         }
       </div>
+      @if (library.kind === 'ready' && !current.status && library.featured; as item) {
+        @if (item.progress; as progress) {
+          <button class="featured" (click)="preview.open(item)" aria-haspopup="dialog">
+            <app-poster [media]="item.media" />
+            <span class="checkpoint">
+              <small>Last watched</small>
+              <strong>{{ item.media.title }}</strong>
+              <span class="position">S{{ progress.season }} E{{ progress.episode }}</span>
+            </span>
+            <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
+          </button>
+        }
+      }
     </div>
   </section>
-  <div class="frame">
-    @if (page.kind === 'error') {
+  <div class="frame content">
+    @if (library.kind === 'error') {
       <div role="alert">
         <h2>Couldn’t load your library</h2>
         <p>Check your connection and try again.</p>
         <button class="action" (click)="reload.next()">Try again</button>
       </div>
-    } @else if (page.kind === 'ready') {
-      @if (page.items.length) {
-        <app-collection [items]="page.items" />
+    } @else if (library.kind === 'ready') {
+      @if (library.items.length) {
+        <app-collection
+          [items]="library.items"
+          [view]="current"
+          (selected)="preview.open($event)"
+        />
       } @else {
-        <h2>Your library is empty</h2>
-        <p>Movies and series you save will appear here.</p>
+        <div class="empty" role="status">
+          <svg aria-hidden="true"><use [attr.href]="'icons.svg#' + current.icon" /></svg>
+          <h2>{{ current.empty }}</h2>
+          @if (current.status) {
+            <a class="action" href="#library">Back to my library</a>
+          } @else {
+            <p>Movies and series you save will appear here.</p>
+          }
+        </div>
       }
     }
   </div>
 </main>
-<dialog #credits aria-labelledby="about-title">
-  <h2 id="about-title">About CineTrack</h2>
-  <p>A personal library for movies and series.</p>
-  <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank"
-    ><img src="tmdb.svg" width="112" alt="TMDB"
-  /></a>
-  <p>
-    This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved
-    by TMDB.
-  </p>
-  <form method="dialog"><button class="action">Close</button></form>
-</dialog>
+<app-library-preview #preview />

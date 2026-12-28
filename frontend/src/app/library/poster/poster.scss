@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #1f1f27;
+}
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff18;
+}
+.artwork,
+.fallback {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+.fallback {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 10%;
+  background:
+    repeating-radial-gradient(
+      ellipse at 115% 0%,
+      transparent 0 11px,
+      #ffffff12 12px,
+      transparent 13px
+    ),
+    linear-gradient(155deg, var(--ink, #723248), #141319);
+  text-align: center;
+}
+.fallback img {
+  filter: grayscale(1);
+  opacity: 0.8;
+}
+.fallback strong {
+  display: var(--fallback-title, -webkit-box);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-size: clamp(1rem, 1.4vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}

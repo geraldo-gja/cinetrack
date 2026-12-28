@@ -1,0 +1,184 @@
+header {
+  background: #0e0e12;
+  border-bottom: 1px solid #ffffff12;
+}
+.bar,
+.brand,
+nav,
+nav a,
+.utilities,
+.demo {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  min-height: 80px;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  font-size: clamp(1.4rem, 1.9vw, 1.75rem);
+  letter-spacing: -0.055em;
+  font-weight: 800;
+}
+.brand img {
+  margin-right: 7px;
+}
+.brand span,
+nav [aria-current] svg {
+  color: var(--accent);
+}
+nav {
+  align-self: stretch;
+  gap: clamp(20px, 2.45vw, 48px);
+}
+nav a {
+  position: relative;
+  height: 100%;
+  gap: 9px;
+  color: var(--muted);
+  font-size: clamp(0.85rem, 1.08vw, 1rem);
+  font-weight: 650;
+  white-space: nowrap;
+}
+nav a:focus-visible {
+  outline: none;
+}
+nav a:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: 14px -6px;
+  border: 2px solid #ff8097;
+  border-radius: 9px;
+}
+nav [aria-current],
+nav a:hover,
+button:hover {
+  color: white;
+}
+nav [aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+.utilities {
+  justify-content: end;
+  gap: clamp(10px, 1.15vw, 18px);
+}
+.demo {
+  font-size: 0.77rem;
+  font-weight: 650;
+  color: #f2e7ec;
+  background: #26151c;
+  border: 1px solid #572334;
+  padding: 7px 12px;
+  border-radius: 30px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.demo::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.utilities button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #d0cdd4;
+  border-radius: 50%;
+}
+.utilities button:hover {
+  background: var(--panel);
+}
+.utilities svg {
+  width: 24px;
+  height: 24px;
+}
+dialog img {
+  margin-top: 12px;
+}
+form {
+  text-align: right;
+}
+@media (max-width: 1050px) {
+  .bar {
+    gap: 8px;
+  }
+  nav {
+    gap: 16px;
+  }
+  nav a {
+    gap: 6px;
+  }
+}
+@media (max-width: 940px) {
+  .bar {
+    min-height: 68px;
+  }
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    height: var(--nav-height);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #111116;
+    border-top: 1px solid var(--border);
+  }
+  nav a {
+    flex-direction: column;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.18;
+    white-space: normal;
+    padding: 11px 2px 0;
+  }
+  nav span {
+    max-width: 7em;
+  }
+  nav a:focus-visible::before {
+    inset: 3px 1px;
+  }
+  nav [aria-current]::after {
+    inset: -1px 18% auto;
+  }
+}
+@media (max-width: 520px) {
+  .brand {
+    font-size: 1.25rem;
+  }
+  .brand img {
+    width: 29px;
+    margin-right: 4px;
+  }
+  .demo {
+    font-size: 0.68rem;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .utilities {
+    gap: 4px;
+    margin-right: -9px;
+  }
+}
+@media (max-width: 359px) {
+  .demo {
+    padding: 4px;
+    font-size: 0.625rem;
+  }
+  .demo::before {
+    display: none;
+  }
+  .brand {
+    font-size: 1.12rem;
+  }
+}

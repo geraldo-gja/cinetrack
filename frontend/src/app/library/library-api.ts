@@ -31,17 +31,23 @@ function isItem(value: unknown): value is LibraryItem {
   );
 }
 
-function parseItems(data: unknown): LibraryItem[] {
+function parseLibrary(data: unknown) {
   if (
     typeof data !== 'object' ||
     data === null ||
     !('items' in data) ||
     !Array.isArray(data.items) ||
-    !data.items.every(isItem)
+    !data.items.every(isItem) ||
+    !('featuredItemId' in data)
   ) {
     throw new Error('Invalid library response');
   }
-  return data.items;
+  const { items, featuredItemId } = data;
+  const featured = items.find((item) => item.id === featuredItemId);
+  if (featuredItemId !== null && featured?.status !== 'IN_PROGRESS') {
+    throw new Error('Invalid featured series');
+  }
+  return { items, featured };
 }
 
 function parseMode(data: unknown) {
@@ -63,7 +69,9 @@ export class LibraryApi {
   load() {
     return forkJoin({
       mode: this.http.get<unknown>('/api/v1/config', { timeout: 10000 }).pipe(map(parseMode)),
-      items: this.http.get<unknown>('/api/v1/library', { timeout: 10000 }).pipe(map(parseItems)),
+      library: this.http
+        .get<unknown>('/api/v1/library', { timeout: 10000 })
+        .pipe(map(parseLibrary)),
     });
   }
 }

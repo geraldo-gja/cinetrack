@@ -1,0 +1,44 @@
+dialog[open] {
+  width: min(92%, 650px);
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #ff637e;
+  font-size: 0.85rem;
+  font-weight: 750;
+  margin-right: 32px;
+}
+h2 {
+  margin: 12px 0 6px;
+  line-height: 1.15;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+strong {
+  display: block;
+  margin-top: 16px;
+}
+p {
+  margin-bottom: 0;
+}
+@media (max-width: 590px) {
+  dialog[open] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+  app-poster {
+    width: min(55%, 135px);
+    margin-inline: auto;
+  }
+}
