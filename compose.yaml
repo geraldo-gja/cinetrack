@@ -30,6 +30,7 @@ services:
       SERVER_ADDRESS: 0.0.0.0
     volumes:
       - credentials:/run/cinetrack:ro
+      - ./.cinetrack-cache/${CINETRACK_MODE:-demo}/posters:/app/.cinetrack-cache/posters
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     healthcheck:

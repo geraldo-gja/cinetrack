@@ -28,6 +28,11 @@ final class TestLibraryApi implements AutoCloseable {
     private final String base;
 
     TestLibraryApi(PostgreSQLContainer db, String mode, Function<MediaKey, Catalog.Details> catalog) {
+        this(db, mode, catalog, "build/test-posters", "latest");
+    }
+
+    TestLibraryApi(PostgreSQLContainer db, String mode, Function<MediaKey, Catalog.Details> catalog,
+                   String posterDirectory, String migrationTarget) {
         var builder = new SpringApplicationBuilder(CineTrackApplication.class);
         if (catalog != null) {
             var stub = new Catalog() {
@@ -43,6 +48,8 @@ final class TestLibraryApi implements AutoCloseable {
                     "testCatalog", Catalog.class, () -> stub, definition -> definition.setPrimary(true)));
         }
         context = builder.run("--spring.profiles.active=postgres", "--server.port=0",
+                "--cinetrack.demo.posters=" + posterDirectory,
+                "--spring.flyway.target=" + migrationTarget,
                 "--server.address=127.0.0.1", "--cinetrack.mode=" + mode, "--tmdb.read.access.token=",
                 "--spring.datasource.url=" + db.getJdbcUrl(),
                 "--spring.datasource.username=" + db.getUsername(),
