@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #28151e;
+}
+.frame {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+span {
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+}
+strong {
+  display: inline-block;
+  max-width: min(52vw, 35ch);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+button {
+  color: #ff8198;
+  font-weight: 800;
+  padding: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

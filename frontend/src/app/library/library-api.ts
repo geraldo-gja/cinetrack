@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { forkJoin, map, Subject } from 'rxjs';
+import { defer, EMPTY, finalize, forkJoin, map, Observable, Subject, tap } from 'rxjs';
 import { CatalogHit, isCatalogMedia, mediaKey, isMedia, Media } from '../catalog/media.model';
 import { isProgress, Progress } from '../progress/progress.model';
 
@@ -9,6 +9,18 @@ export interface LibraryItem {
   media: Media;
   status: 'WATCHLIST' | 'WATCHED' | 'IN_PROGRESS';
   progress: Progress | null;
+}
+
+type Status = LibraryItem['status'];
+interface Move {
+  id: string;
+  title: string;
+  from: Status;
+  to: Status;
+}
+
+function itemUrl(id: string) {
+  return '/api/v1/library/' + encodeURIComponent(id);
 }
 
 function isItem(value: unknown): value is LibraryItem {
@@ -66,8 +78,17 @@ function parseMode(data: unknown) {
 export class LibraryApi {
   private readonly http = inject(HttpClient);
   private readonly saves = signal(new Map<string, 'saving' | 'saved' | 'error'>());
-  private readonly saved = new Subject<void>();
-  readonly changes = this.saved.asObservable();
+  private readonly changed = new Subject<void>();
+  private readonly move = signal<Move | null>(null);
+  private readonly editing = signal(false);
+  readonly changes = this.changed.asObservable();
+  readonly lastMove = this.move.asReadonly();
+  readonly busy = this.editing.asReadonly();
+
+  private refresh(move: Move | null = null) {
+    this.move.set(move);
+    this.changed.next();
+  }
 
   saveState(hit: CatalogHit) {
     return hit.libraryItemId ? 'saved' : this.saves().get(mediaKey(hit.media));
@@ -96,10 +117,82 @@ export class LibraryApi {
       .subscribe({
         next: () => {
           update('saved');
-          this.saved.next();
+          this.refresh();
         },
         error: () => update('error'),
       });
+  }
+
+  changeStatus(item: LibraryItem, status: Status) {
+    return this.update(item.id, status, this.previousList(item, status));
+  }
+
+  undo(move: Move) {
+    return this.update(move.id, move.from, null);
+  }
+
+  record(item: LibraryItem, progress: Progress) {
+    return this.update(item.id, 'IN_PROGRESS', this.previousList(item, 'IN_PROGRESS'), progress);
+  }
+
+  private previousList(item: LibraryItem, to: Status): Move | null {
+    return item.status === to
+      ? null
+      : { id: item.id, title: item.media.title, from: item.status, to };
+  }
+
+  private update(id: string, status: Status, move: Move | null, progress?: Progress) {
+    const url = itemUrl(id);
+    const request = progress
+      ? this.http.put<unknown>(url + '/progress', progress, { timeout: 10000 })
+      : this.http.patch<unknown>(url, { status }, { timeout: 10000 });
+    return this.edit(
+      request.pipe(
+        map((item) => {
+          if (
+            !isItem(item) ||
+            item.id !== id ||
+            item.status !== status ||
+            (progress &&
+              (item.progress?.season !== progress.season ||
+                item.progress.episode !== progress.episode))
+          ) {
+            throw new Error('Invalid library update');
+          }
+        }),
+      ),
+      move,
+    );
+  }
+
+  remove(item: LibraryItem) {
+    return this.edit(
+      this.http.delete(itemUrl(item.id), { observe: 'response', timeout: 10000 }).pipe(
+        map((response) => {
+          if (response.status !== 204) throw new Error('Invalid removal response');
+          const media = item.media;
+          if (isCatalogMedia(media)) {
+            this.saves.update((states) => {
+              const remaining = new Map(states);
+              remaining.delete(mediaKey(media));
+              return remaining;
+            });
+          }
+        }),
+      ),
+      null,
+    );
+  }
+
+  private edit(request: Observable<void>, move: Move | null) {
+    return defer(() => {
+      if (this.busy()) return EMPTY;
+      this.editing.set(true);
+      return request.pipe(
+        tap(() => this.refresh(move)),
+        finalize(() => this.editing.set(false)),
+      );
+    });
   }
 
   load() {

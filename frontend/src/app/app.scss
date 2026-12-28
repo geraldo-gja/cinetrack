@@ -1,3 +1,6 @@
+:host {
+  display: block;
+}
 .hero {
   background:
     linear-gradient(0deg, var(--background), transparent 44%),
@@ -52,6 +55,10 @@ form {
   border-radius: 14px;
   color: var(--muted);
 }
+.primary-search {
+  border-color: #ff315499;
+  box-shadow: 0 0 28px #ff315420;
+}
 form:focus-within {
   border-color: #ff8097;
   box-shadow: 0 0 0 3px #ff31542b;
@@ -74,18 +81,47 @@ form .action {
 }
 .featured {
   display: flex;
-  max-width: min(100%, 520px);
+  width: fit-content;
+  max-width: min(100%, 560px);
   align-items: center;
   gap: 14px;
   margin-top: 20px;
   background: #201e24bc;
   border: 1px solid #ffffff24;
   border-radius: 14px;
-  padding: 8px 14px 8px 8px;
-  text-align: left;
+  padding: 8px;
   backdrop-filter: blur(14px);
 }
-.featured:hover {
+.summary,
+.edit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+}
+.summary {
+  text-align: left;
+  min-width: 0;
+}
+.summary:hover strong {
+  text-decoration: underline;
+}
+.edit {
+  flex: none;
+  color: #ffd9e0;
+  font-size: 0.85rem;
+  font-weight: 750;
+  background: #581b29;
+  border: 1px solid #ff315455;
+  gap: 7px;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+.edit svg {
+  width: 17px;
+}
+.edit:hover {
   background: #32252c;
   border-color: #ff315480;
 }
@@ -178,7 +214,14 @@ form .action {
   .featured {
     margin-top: 18px;
     gap: 10px;
-    padding-right: 9px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .summary {
+    flex: 1 1 214px;
+  }
+  .edit {
+    flex: 1 0 auto;
   }
   .checkpoint {
     gap: 3px 8px;
@@ -186,6 +229,11 @@ form .action {
   }
   .checkpoint strong {
     font-size: 0.96rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .position {
     padding-left: 8px;

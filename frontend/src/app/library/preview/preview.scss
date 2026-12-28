@@ -1,11 +1,11 @@
-dialog[open] {
+.preview[open] {
   width: min(92%, 650px);
   display: grid;
   grid-template-columns: 35% minmax(0, 1fr);
   gap: 24px;
   align-items: center;
 }
-button {
+.round {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -31,14 +31,46 @@ strong {
 p {
   margin-bottom: 0;
 }
+.controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.controls button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 9px;
+}
+.controls button:not(.action, .remove) {
+  border: 1px solid var(--border);
+  background: #ffffff08;
+}
+.controls button:not(.action):hover {
+  background: #ffffff14;
+}
+.remove,
+[role='alert'] {
+  color: #ff91a4;
+}
+.confirm {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  margin-top: 22px;
+}
 @media (max-width: 590px) {
-  dialog[open] {
+  .preview[open] {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding: 20px;
   }
   app-poster {
-    width: min(55%, 135px);
+    width: min(45%, 110px);
     margin-inline: auto;
   }
 }

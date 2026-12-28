@@ -5,6 +5,7 @@
   [current]="search ? null : current"
   [demo]="library.kind === 'ready' && library.mode === 'DEMO'"
 />
+<app-undo />
 <main>
   <section class="hero" [class.compact]="current.status || search" aria-labelledby="heading">
     <div class="frame">
@@ -24,7 +25,13 @@
           }
         </div>
       }
-      <form role="search" (submit)="submit($event, field)">
+      <form
+        role="search"
+        (submit)="submit($event, field)"
+        [class.primary-search]="
+          !search && !current.status && library.kind === 'ready' && !library.featured
+        "
+      >
         <svg aria-hidden="true"><use href="icons.svg#search" /></svg>
         <input
           #field
@@ -40,15 +47,20 @@
       </form>
       @if (!search && library.kind === 'ready' && !current.status && library.featured; as item) {
         @if (item.progress; as progress) {
-          <button class="featured" (click)="preview.open(item)" aria-haspopup="dialog">
-            <app-poster [media]="item.media" />
-            <span class="checkpoint">
-              <small>Last watched</small>
-              <strong>{{ item.media.title }}</strong>
-              <span class="position">S{{ progress.season }} E{{ progress.episode }}</span>
-            </span>
-            <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
-          </button>
+          <div class="featured">
+            <button class="summary" (click)="preview.open(item)" aria-haspopup="dialog">
+              <app-poster [media]="item.media" />
+              <span class="checkpoint">
+                <small>Last watched</small>
+                <strong>{{ item.media.title }}</strong>
+                <span class="position">S{{ progress.season }} E{{ progress.episode }}</span>
+              </span>
+            </button>
+            <button class="edit" aria-haspopup="dialog" (click)="preview.edit(item)">
+              <svg aria-hidden="true"><use href="icons.svg#edit" /></svg>
+              Edit Progress
+            </button>
+          </div>
         }
       }
     </div>

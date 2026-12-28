@@ -1,0 +1,46 @@
+<dialog
+  #dialog
+  aria-labelledby="progress-heading"
+  aria-describedby="progress-title"
+  (close)="!dialog.open && item.set(null)"
+  (cancel)="busy() ? $event.preventDefault() : true"
+>
+  <button class="round" aria-label="Close progress editor" [disabled]="busy()" (click)="close()">
+    <svg aria-hidden="true"><use href="icons.svg#close" /></svg>
+  </button>
+  <h2 id="progress-heading">Edit Progress</h2>
+  <p id="progress-title">{{ item()?.media?.title }}</p>
+  <form (submit)="save($event)" novalidate>
+    <fieldset [disabled]="busy()">
+      <legend>Last episode watched</legend>
+      <label
+        >Season
+        <input #season type="number" inputmode="numeric" min="1" max="2147483647" required />
+      </label>
+      <label
+        >Episode
+        <input
+          #episode
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="2147483647"
+          required
+          autofocus
+        />
+      </label>
+    </fieldset>
+    @if (item()?.status !== 'IN_PROGRESS') {
+      <p>Saving moves this series to Continue Watching.</p>
+    }
+    @if (invalid()) {
+      <p role="alert">Enter a whole number from 1 to 2,147,483,647 for each field.</p>
+    } @else if (failed()) {
+      <p role="alert">Couldn’t save progress. Please try again.</p>
+    }
+    <div>
+      <button type="button" class="cancel" [disabled]="busy()" (click)="close()">Cancel</button>
+      <button class="action" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save progress' }}</button>
+    </div>
+  </form>
+</dialog>

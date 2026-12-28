@@ -43,6 +43,37 @@ describe('Library home', () => {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
 
+  function editSetup() {
+    const { fixture, root, http } = setup();
+    for (const dialog of root.querySelectorAll('dialog')) {
+      dialog.showModal = vi.fn(() => {
+        dialog.open = true;
+      });
+      dialog.close = vi.fn(() => {
+        dialog.open = false;
+      });
+    }
+    const refresh = async (items: unknown[], featuredItemId: string | null = null) => {
+      http.expectOne('/api/v1/config').flush({ mode: 'DEMO' });
+      http.expectOne('/api/v1/library').flush({ items, featuredItemId });
+      await fixture.whenStable();
+    };
+    const click = (label: string) => {
+      const buttons = Array.from(root.querySelectorAll('button'));
+      const button = buttons.find(
+        (b) => b.textContent.trim() === label && !b.closest('dialog:not([open])'),
+      );
+      if (!button) throw new Error('Missing button ' + label);
+      button.click();
+      fixture.detectChanges();
+    };
+    const selectCard = () => {
+      root.querySelector<HTMLButtonElement>('li button')!.click();
+      fixture.detectChanges();
+    };
+    return { fixture, root, http, refresh, click, selectCard };
+  }
+
   afterEach(() => {
     history.replaceState(null, '', location.pathname);
     vi.restoreAllMocks();
@@ -174,7 +205,7 @@ describe('Library home', () => {
     expect(shelf.scrollBy).toHaveBeenCalledOnce();
   });
 
-  it('uses the server highlight and opens a read-only preview of the saved episode', async () => {
+  it('uses the server highlight and opens a preview of the saved episode', async () => {
     const { fixture, root, http } = setup();
     const other = { ...series, id: 'other', media: { ...series.media, title: 'Other series' } };
     http.expectOne('/api/v1/config').flush({ mode: 'DEMO' });
@@ -214,5 +245,115 @@ describe('Library home', () => {
     await fixture.whenStable();
     expect(root.querySelector('[role="alert"]')).not.toBeNull();
     expect(root.querySelector('li')).toBeNull();
+  });
+
+  it('prefills the last episode, validates both inputs and allows a backward correction after failure', async () => {
+    const { fixture, root, http, refresh, click } = editSetup();
+    await refresh([series], series.id);
+    click('Edit Progress');
+    const editor = root.querySelector<HTMLDialogElement>('app-progress-editor dialog')!;
+    const [season, episode] = editor.querySelectorAll('input');
+    expect(editor.showModal).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(episode);
+    expect(editor.dispatchEvent(new Event('cancel', { cancelable: true }))).toBe(true);
+    expect(episode.value).toBe('3');
+    const url = '/api/v1/library/' + series.id + '/progress';
+    for (const bad of ['', '0', '-1', '1.5', '2147483648']) {
+      season.value = bad;
+      click('Save progress');
+      http.expectNone(url);
+      expect(editor.querySelector('[role=alert]')).toBeTruthy();
+    }
+    season.value = '1';
+    episode.value = '2';
+    click('Save progress');
+    http.expectOne(url).flush(null, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    expect(editor.open).toBe(true);
+    expect(editor.textContent).toContain('Couldn’t save');
+    expect(episode.value).toBe('2');
+    click('Save progress');
+    const put = http.expectOne({ method: 'PUT', url });
+    expect(editor.dispatchEvent(new Event('cancel', { cancelable: true }))).toBe(false);
+    expect(put.request.body).toEqual({ season: 1, episode: 2 });
+    const corrected = { ...series, progress: put.request.body };
+    put.flush(corrected);
+    await refresh([corrected], series.id);
+    expect(editor.open).toBe(false);
+    expect(root.querySelector('main')?.textContent).toContain('S1 E2');
+    expect(root.querySelector('app-undo button')).toBeNull();
+  });
+
+  it('undoes a move to Watched using the previous list and restores the server highlight', async () => {
+    const { fixture, root, http, refresh, click, selectCard } = editSetup();
+    const other = { ...series, id: 'other', media: { ...series.media, title: 'Other series' } };
+    await refresh([series, other], series.id);
+    selectCard();
+    click('Mark as watched');
+    const url = '/api/v1/library/' + series.id;
+    const change = http.expectOne({ method: 'PATCH', url });
+    expect(change.request.body).toEqual({ status: 'WATCHED' });
+    const finished = { ...series, status: 'WATCHED' };
+    change.flush(finished);
+    await refresh([finished, other], other.id);
+    expect(root.querySelector('main button[aria-haspopup]')?.textContent).toContain('Other series');
+    click('Undo');
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Failed' });
+    await fixture.whenStable();
+    expect(root.querySelector('app-undo')?.textContent).toContain('Couldn’t undo');
+    click('Undo');
+    const undo = http.expectOne({ method: 'PATCH', url });
+    expect(undo.request.body).toEqual({ status: 'IN_PROGRESS' });
+    undo.flush(series);
+    await refresh([series, other], series.id);
+    expect(root.querySelector('main button[aria-haspopup]')?.textContent).toContain('The Signal');
+    expect(root.querySelector('app-undo button')).toBeNull();
+  });
+
+  it('records a first episode and undoes only the list change, keeping the checkpoint', async () => {
+    const { root, http, refresh, click, selectCard } = editSetup();
+    const initial = { ...series, status: 'WATCHLIST', progress: null };
+    await refresh([initial]);
+    selectCard();
+    expect(root.querySelector('dialog[open]')?.textContent).not.toContain('Continue Watching');
+    click('Edit Progress');
+    click('Save progress');
+    const url = '/api/v1/library/' + series.id;
+    const put = http.expectOne(url + '/progress');
+    expect(put.request.body).toEqual({ season: 1, episode: 1 });
+    const started = { ...series, progress: put.request.body };
+    put.flush(started);
+    await refresh([started], series.id);
+    click('Undo');
+    const undo = http.expectOne(url);
+    expect(undo.request.body).toEqual({ status: 'WATCHLIST' });
+    const restored = { ...initial, progress: started.progress };
+    undo.flush(restored);
+    await refresh([restored]);
+    selectCard();
+    expect(root.querySelector('dialog[open]')?.textContent).toContain('Last watched · S1 E1');
+    click('Continue Watching');
+    const resume = http.expectOne({ method: 'PATCH', url });
+    expect(resume.request.body).toEqual({ status: 'IN_PROGRESS' });
+    resume.flush(started);
+    await refresh([started], series.id);
+  });
+
+  it('requires confirmation to delete the final active series and leaves search available', async () => {
+    const { root, http, refresh, click, selectCard } = editSetup();
+    await refresh([series], series.id);
+    selectCard();
+    click('Remove from library');
+    const url = '/api/v1/library/' + series.id;
+    http.expectNone(url);
+    expect(root.textContent).toContain('also deletes your saved episode');
+    click('Remove');
+    http
+      .expectOne({ method: 'DELETE', url })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await refresh([]);
+    expect(root.querySelector('main button[aria-haspopup]')).toBeNull();
+    expect(root.querySelector('input[type=search]')).toBeTruthy();
+    expect(root.querySelector('app-undo button')).toBeNull();
   });
 });

@@ -111,6 +111,9 @@ dialog::backdrop {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+html:has(app-undo button) {
+  scroll-padding-top: 6rem;
+}
 .sr-only {
   position: absolute;
   width: 1px;

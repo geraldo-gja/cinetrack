@@ -4,7 +4,7 @@ export interface Progress {
 }
 
 function positiveInteger(value: unknown): boolean {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0;
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 2147483647;
 }
 
 export function isProgress(value: unknown): value is Progress {

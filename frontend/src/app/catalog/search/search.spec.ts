@@ -91,6 +91,36 @@ describe('Catalog search', () => {
     expect(get('li').textContent).toContain('Night Signal');
   });
 
+  it('lets a removed movie be saved again in the same session', async () => {
+    const { fixture, http, get, refresh, navigate } = setup();
+    http.expectOne(url).flush(firstPage);
+    await fixture.whenStable();
+    get('li app-save-button button').click();
+    http.expectOne('/api/v1/library').flush(saved);
+    refresh([saved]);
+    navigate('#watchlist');
+    await fixture.whenStable();
+    const preview = get<HTMLDialogElement>('dialog[aria-labelledby="preview-title"]');
+    const removal = get<HTMLDialogElement>('dialog[aria-labelledby="remove-heading"]');
+    preview.showModal = vi.fn();
+    removal.showModal = vi.fn();
+    get('li button').click();
+    fixture.detectChanges();
+    expect(preview.textContent).not.toContain('Edit Progress');
+    preview.querySelector<HTMLButtonElement>('[aria-haspopup=dialog]')!.click();
+    fixture.detectChanges();
+    expect(removal.showModal).toHaveBeenCalledOnce();
+    removal.querySelector<HTMLButtonElement>('.action')!.click();
+    http
+      .expectOne('/api/v1/library/' + saved.id)
+      .flush(null, { status: 204, statusText: 'No Content' });
+    refresh([]);
+    navigate('#search?q=Night+Signal&page=1');
+    http.expectOne(url).flush(firstPage);
+    await fixture.whenStable();
+    expect(get('li app-save-button button').textContent).toContain('Save to Watchlist');
+  });
+
   it('distinguishes homonyms without artwork, saves only once and refreshes the Watchlist', async () => {
     const { fixture, http, root, get, refresh, navigate } = setup();
     expect(root.textContent).toContain('Searching');

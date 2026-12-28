@@ -10,9 +10,10 @@ import { currentView } from './library/library-views';
 import { Navigation } from './library/navigation/navigation';
 import { Poster } from './library/poster/poster';
 import { Preview } from './library/preview/preview';
+import { Undo } from './library/undo/undo';
 
 @Component({
-  imports: [Collection, Navigation, Poster, Preview, Search],
+  imports: [Collection, Navigation, Poster, Preview, Search, Undo],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
