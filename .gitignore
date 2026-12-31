@@ -1,8 +1,6 @@
 # Private notes and local agent tooling (including nested modules)
 /private/
 HANDOFF.md
-PLANEJAMENTO-PRIVADO.md
-DIARIO-DE-ESTUDOS.md
 *.private.md
 AGENTS.md
 AGENTS.override.md
